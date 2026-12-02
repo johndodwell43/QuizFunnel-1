@@ -4,6 +4,8 @@ import posthog from 'posthog-js';
 import App from './App.jsx';
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
+import { langFromPath } from './i18n/index.jsx';
+import { applyLangMeta } from './i18n/meta.js';
 
 // Initialize PostHog once, before the app renders. Guarded so we never double-init
 // if PostHog was already loaded elsewhere (e.g. an inline snippet).
@@ -21,6 +23,11 @@ if (!posthog.__loaded) {
     session_recording: { maskAllInputs: true, maskTextSelector: '*' }
   });
 }
+
+// Spanish routes (/es, /newes): <html lang="es">, Spanish title and description. Events carry the language.
+const SITE_LANG = langFromPath(window.location.pathname);
+applyLangMeta(SITE_LANG, window.location.pathname);
+posthog.register({ site_lang: SITE_LANG });
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

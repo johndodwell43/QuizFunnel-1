@@ -31,7 +31,8 @@ function safeTag(value) {
 
 function quizProperties(utm) {
   const properties = {
-    quiz_source: 'quiz.klyrosdental.com'
+    quiz_source: 'quiz.klyrosdental.com',
+    quiz_lang: utm?.lang === 'es' ? 'es' : 'en'
   };
   const source = safeTag(utm?.utm_source);
   const campaign = safeTag(utm?.utm_campaign);

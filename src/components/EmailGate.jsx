@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { LINKS } from '../config.js';
+import { useLang } from '../i18n/index.jsx';
 import { EMAIL_CONSENT_DEFAULT, EMAIL_CONSENT_TEXT } from '../lib/consent.js';
 import { isValidEmail, resolveEmailMarketingConsent } from '../lib/email.js';
 import { persistQuizLead } from '../lib/lead.js';
@@ -11,6 +12,7 @@ export default function EmailGate({
   initialEmailConsent = EMAIL_CONSENT_DEFAULT,
   onSuccess
 }) {
+  const { t, lang } = useLang();
   const emailId = useId();
   const emailConsentId = useId();
   const [email, setEmail] = useState(initialEmail);
@@ -33,7 +35,8 @@ export default function EmailGate({
       email: nextEmail,
       phone: '',
       emailMarketingConsent: resolveEmailMarketingConsent(emailChecked),
-      smsConsent: false
+      smsConsent: false,
+      ...(lang === 'es' ? { lang: 'es' } : {})
     };
 
     lock.current = true;
@@ -55,16 +58,16 @@ export default function EmailGate({
     <main className="email-gate" data-screen-label="Email">
       <section className="gate-card">
         <h1 className="email-gate-title">
-          <span className="step-tag">Step 1</span>{' '}
-          to your <span className="u-smile">new smile</span>.
+          <span className="step-tag">{t('gate.step1', 'Step 1')}</span>{' '}
+          {t('gate.toYour', 'to your')} <span className="u-smile">{t('gate.newSmile', 'new smile')}</span>.
         </h1>
         <p className="email-gate-sub">
-          Enter your email, then answer the 5 questions a licensed dentist uses to begin your case review.
+          {t('gate.sub', 'Enter your email, then answer the 5 questions a licensed dentist uses to begin your case review.')}
         </p>
 
         <form onSubmit={onSubmit} noValidate>
           <label htmlFor={emailId} className="sr-only">
-            Email
+            {t('gate.emailLabel', 'Email')}
           </label>
           <input
             id={emailId}
@@ -77,13 +80,13 @@ export default function EmailGate({
             autoCorrect="off"
             spellCheck={false}
             required
-            placeholder="you@email.com"
+            placeholder={t('gate.placeholder', 'you@email.com')}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-          <p className="email-gate-why">After the questions, you'll see your partial denture options, pricing and what's included.</p>
+          <p className="email-gate-why">{t('gate.why', "After the questions, you'll see your partial denture options, pricing and what's included.")}</p>
           <button type="submit" className="email-gate-submit" disabled={!emailReady || submitting}>
-            {submitting ? 'Sending…' : 'Continue'}
+            {submitting ? t('gate.sending', 'Sending…') : t('gate.continue', 'Continue')}
           </button>
           <label htmlFor={emailConsentId} className="email-gate-consent">
             <input
@@ -94,17 +97,17 @@ export default function EmailGate({
               checked={emailChecked}
               onChange={(event) => setEmailChecked(event.target.checked)}
             />
-            <span className="email-gate-consent-copy">{EMAIL_CONSENT_TEXT}</span>
+            <span className="email-gate-consent-copy">{t('gate.consent', EMAIL_CONSENT_TEXT)}</span>
           </label>
         </form>
       </section>
-      <nav className="gate-links" aria-label="More">
+      <nav className="gate-links" aria-label={t('gate.more', 'More')}>
         <a className="gate-row" href={`${LINKS.home}/how-it-works`} target="_blank" rel="noopener">
-          <span>How it works</span>
+          <span>{t('gate.how', 'How it works')}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </a>
         <a className="gate-row" href={`mailto:${LINKS.email}`}>
-          <span>Have a question?</span>
+          <span>{t('gate.question', 'Have a question?')}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </a>
       </nav>

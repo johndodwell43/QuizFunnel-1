@@ -5,11 +5,79 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/new",
+      "destination": "/new.html"
+    },
+    {
+      "source": "/new/",
+      "destination": "/new.html"
+    },
+    {
+      "source": "/es",
+      "destination": "/es.html"
+    },
+    {
+      "source": "/es/",
+      "destination": "/es.html"
+    },
+    {
+      "source": "/newes",
+      "destination": "/newes.html"
+    },
+    {
+      "source": "/newes/",
+      "destination": "/newes.html"
+    },
+    {
       "source": "/((?!robots\\.txt|api/).*)",
       "destination": "/index.html"
     }
   ],
   "redirects": [
+    {
+      "source": "/nueva",
+      "has": [
+        {
+          "type": "host",
+          "value": "nuevasonrisa.com"
+        }
+      ],
+      "destination": "https://quiz.klyrosdental.com/newes",
+      "permanent": true
+    },
+    {
+      "source": "/nueva",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.nuevasonrisa.com"
+        }
+      ],
+      "destination": "https://quiz.klyrosdental.com/newes",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "nuevasonrisa.com"
+        }
+      ],
+      "destination": "https://quiz.klyrosdental.com/es",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.nuevasonrisa.com"
+        }
+      ],
+      "destination": "https://quiz.klyrosdental.com/es",
+      "permanent": true
+    },
     {
       "source": "/shop",
       "destination": "/new",

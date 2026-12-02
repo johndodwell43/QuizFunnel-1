@@ -10,16 +10,19 @@ import SmsScreen from './components/SmsScreen.jsx';
 import { captureAttribution, emailCode } from './lib/reward.js';
 import { resumePendingQuizLead } from './lib/pendingLead.js';
 import { trackQuizStarted, trackStep } from './lib/track.js';
+import { LangProvider, isDirectPath, langFromPath } from './i18n/index.jsx';
 
 const SELECT_DELAY_MS = 170;
 
 // quiz.klyrosdental.com/new: the results lander without the quiz, for website visitors who already
 // know what they want ("Shop" / "Buy now"). /shop redirects here (vercel.json).
-const DIRECT = typeof window !== 'undefined' && /^\/new\/?$/.test(window.location.pathname);
+// /es and /newes are the Spanish twins of / and /new. Same components, Spanish text (src/i18n).
+const PATH = typeof window !== 'undefined' ? window.location.pathname : '/';
+const DIRECT = isDirectPath(PATH);
+const LANG = langFromPath(PATH);
 
 export default function App() {
-  if (DIRECT) return <DirectShop />;
-  return <Quiz />;
+  return <LangProvider lang={LANG}>{DIRECT ? <DirectShop /> : <Quiz />}</LangProvider>;
 }
 
 function DirectShop() {
@@ -47,7 +50,7 @@ function DirectShop() {
 
 // Where the visitor is in the funnel, kept for this browser tab so a refresh doesn't
 // send them back to the email gate. Closing the tab starts fresh.
-const PROGRESS_KEY = 'klyros_quiz_progress';
+const PROGRESS_KEY = LANG === 'es' ? 'klyros_quiz_progress_es' : 'klyros_quiz_progress';
 function loadProgress() {
   try {
     const raw = window.sessionStorage.getItem(PROGRESS_KEY);
@@ -198,7 +201,8 @@ function Quiz() {
           plain={isSms || isOffer}
           offer={isOffer}
           showExit={!isQuiz && !isSms && !isOffer}
-          stepLabel={onGate ? undefined : `Step ${stepNum} of ${TOTAL_STEPS}`}
+          stepNum={onGate ? undefined : stepNum}
+          totalSteps={TOTAL_STEPS}
         />
         {!isOffer && <ProgressBar progress={progress} gate={onGate} />}
 

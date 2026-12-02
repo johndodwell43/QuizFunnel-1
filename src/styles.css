@@ -1954,3 +1954,7 @@ body.has-popup { overflow: hidden; }
 /* The clips auto-loop; never show the phone's own play button on top of them */
 .offer-screen video::-webkit-media-controls-start-playback-button,
 .offer-screen video::-webkit-media-controls { display: none !important; -webkit-appearance: none; }
+
+/* Spanish pages (/es, /newes): same layout. Spanish words run longer, so the small line under the
+   price may wrap onto two lines instead of pushing the card wider than the phone. */
+:lang(es) .yp-flat { white-space: normal; text-align: right; text-wrap: balance; }
