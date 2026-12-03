@@ -794,6 +794,9 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
   const [sticky, setSticky] = useState(false);
   // On one arch, 1 tooth has its own price; 2-6 teeth share the arch price.
   const offer = offerForAnswers({ arch: arch || 'upper', teeth: arch && arch !== 'both' ? teeth[arch] : undefined }, { lang });
+  // Rows of the Precision Pro vs. Flex chart, in the page's language.
+  const compare = compareRows(t, show);
+  const shared = sharedRows(t);
   const needArches = arch === 'both' ? ['upper', 'lower'] : arch ? [arch] : [];
   const ready = !direct || (needArches.length > 0 && needArches.every((a) => teeth[a]));
   const active = activeChoice(offer, selected);
