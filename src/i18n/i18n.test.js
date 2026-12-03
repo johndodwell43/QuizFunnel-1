@@ -204,3 +204,9 @@ test('Spanish routes set html lang, title, description and canonical', async () 
   assert.equal(doc2.title, 'X');
   assert.equal(doc2.documentElement.lang, undefined);
 });
+
+test('the Precision Pro comparison chart has its rows defined (it crashed the page when they were missing)', () => {
+  const src = read('../components/OfferScreen.jsx');
+  assert.match(src, /const compare = compareRows\(t, show\);/);
+  assert.match(src, /const shared = sharedRows\(t\);/);
+});
