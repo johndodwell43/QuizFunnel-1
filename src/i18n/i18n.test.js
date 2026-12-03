@@ -45,12 +45,12 @@ test('vercel.json serves /es and /newes, keeps /shop, and nuevasonrisa.com only 
   ['nuevasonrisa.com', 'www.nuevasonrisa.com'].forEach((host) => {
     const mine = v.redirects.filter((r) => r.has?.[0]?.type === 'host' && r.has[0].value === host);
     const rest = mine.find((r) => r.source === '/(.*)');
-    assert.equal(rest.destination, 'https://quiz.klyrosdental.com/es');
+    assert.equal(rest.destination, 'https://quiz.klyrosdental.com/es?src=ns');
     assert.equal(rest.permanent, true);
     assert.equal(new RegExp(`^${rest.source}$`).test('/'), true);
     ['/nueva', '/nueva/'].forEach((src) => {
       const nueva = mine.find((r) => r.source === src);
-      assert.equal(nueva.destination, 'https://quiz.klyrosdental.com/newes');
+      assert.equal(nueva.destination, 'https://quiz.klyrosdental.com/newes?src=ns');
       assert.equal(nueva.permanent, true);
       // /nueva must come before the catch-all.
       assert.ok(v.redirects.indexOf(nueva) < v.redirects.indexOf(rest));
@@ -230,8 +230,8 @@ test("redirects really match, using Vercel's own route compiler", () => {
     return 'file';
   };
   for (const host of ['nuevasonrisa.com', 'www.nuevasonrisa.com']) {
-    for (const path of ['/', '/x', '/x/y/', '/es', '/new', '/assets/a.js']) assert.equal(go(host, path), '308 https://quiz.klyrosdental.com/es', `${host}${path}`);
-    for (const path of ['/nueva', '/nueva/']) assert.equal(go(host, path), '308 https://quiz.klyrosdental.com/newes', `${host}${path}`);
+    for (const path of ['/', '/x', '/x/y/', '/es', '/new', '/assets/a.js']) assert.equal(go(host, path), '308 https://quiz.klyrosdental.com/es?src=ns', `${host}${path}`);
+    for (const path of ['/nueva', '/nueva/']) assert.equal(go(host, path), '308 https://quiz.klyrosdental.com/newes?src=ns', `${host}${path}`);
   }
   const quiz = 'quiz.klyrosdental.com';
   assert.equal(go(quiz, '/'), 'serve /index.html');

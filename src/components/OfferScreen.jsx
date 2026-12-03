@@ -22,7 +22,7 @@ import {
   teethCount,
   toothAttributes
 } from '../lib/offerMatch.js';
-import { setupScrollTracking, trackOfferPageViewed, trackSendKitClicked } from '../lib/track.js';
+import { setupScrollTracking, trackOfferPageViewed, trackSendKitClicked, trackPickerOpened, trackPickerDone, trackPickerClosed } from '../lib/track.js';
 import { loadSavedCase, saveCase } from '../lib/savedCase.js';
 import { useLang } from '../i18n/index.jsx';
 
@@ -303,6 +303,7 @@ function CasePopup({ onDone, onClose }) {
         else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
       }
     };
+    trackPickerOpened();
     document.addEventListener('keydown', onKey);
     document.body.classList.add('has-popup');
     return () => {
@@ -882,6 +883,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
   // /new: the popup hands back where + how many; fill the card, then glide to it with a short glow.
   const [justSet, setJustSet] = useState(false);
   const donePick = (nextArch, nextTeeth) => {
+    trackPickerDone();
     setArch(nextArch);
     setTeeth({ upper: nextTeeth.upper || null, lower: nextTeeth.lower || null });
     setPopup(false);
@@ -1197,7 +1199,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
           )}
 
           {direct && popup && (
-            <CasePopup onDone={donePick} onClose={() => setPopup(false)} />
+            <CasePopup onDone={donePick} onClose={() => { trackPickerClosed(); setPopup(false); }} />
           )}
 
           <p className={ready ? 'offer-selected sr-only' : 'offer-selected'} data-selected-offer>

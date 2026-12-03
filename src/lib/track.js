@@ -67,3 +67,15 @@ export function trackSmsOptIn(rewardOffered) {
   // No phone number goes to PostHog or Meta.
   posthog.capture('sms_opt_in', { reward_offered: rewardOffered });
 }
+
+// /new and /newes popup (where + how many teeth). Only that it opened, finished or was
+// closed. Never which arch or how many teeth.
+export function trackPickerOpened() {
+  posthog.capture('picker_popup_opened');
+}
+export function trackPickerDone() {
+  posthog.capture('picker_popup_done');
+}
+export function trackPickerClosed() {
+  posthog.capture('picker_popup_closed');
+}
