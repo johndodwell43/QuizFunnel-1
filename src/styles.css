@@ -1978,6 +1978,9 @@ body.has-popup { overflow: hidden; }
   :lang(es) .atc-panel .atc-value li { font-size: 11.5px; }
 }
 
-/* Dec 2: the 'Smile, chew and talk' line moved under the cards: bold first line, regular second line */
-.offer-screen .cr-lead strong { display: block; margin-bottom: 2px; }
-.offer-screen .cr-lead .cr-sub { font-weight: 500; color: #2b3445; }
+/* Dec 3: the 'Smile, chew and talk' line under the cards sits in a small baby-blue box (brand #E1EDF5), left-aligned, two clear sizes */
+.offer-screen p.cr-lead { margin: 16px 0 4px; padding: 14px 18px; border-radius: 14px; background: #E1EDF5; text-align: left; letter-spacing: normal; text-wrap: pretty; font-weight: 500; font-size: 15px; line-height: 1.45; color: #2b3445; }
+.offer-screen p.cr-lead strong { display: block; margin: 0 0 3px; font-size: 16.5px; line-height: 1.3; font-weight: 800; color: #0a1628; }
+.offer-screen p.cr-lead .cr-lead-body { display: block; font-size: 15px; font-weight: 500; color: #2b3445; }
+/* Dec 3: the 'This price includes' line in the Flex card: heavier, darker, easier to read */
+.offer-screen .your-partial .yp-feel, .offer-screen .your-partial.is-sel .yp-feel { font-size: 15.5px; line-height: 1.45; font-weight: 600; letter-spacing: 0; color: #0a1628; }

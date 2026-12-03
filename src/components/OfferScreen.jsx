@@ -1005,7 +1005,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                 </button>
               )}
               <span className="yp-feel">
-                {t('offer.lead', 'This price includes your U.S. licensed dentist\'s review, your partial custom made by a U.S. dental lab, prepaid 2-day shipping and tracking both ways, and fit adjustments with Fit Assurance™.')}
+                {t('offer.lead', 'This price includes your U.S. licensed dentist\'s review, your partial custom made by a U.S. dental lab, prepaid 2-day shipping and tracking both ways, and fit adjustments with Fit Assurance.')}
               </span>
             </div>
           )}
@@ -1106,7 +1106,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
             <p className="cr-lead">
               <span className="sr-only" data-match-price>{money(offer.flex.price)}</span>
               <strong>{t('yp.feel1', 'Smile, chew and talk with confidence again.')}</strong>{' '}
-              <span className="cr-sub">{t('yp.feel2', 'Take it out to clean, to sleep, or whenever you like. It pops right back in.')}</span>
+              <span className="cr-lead-body">{t('yp.feel2', 'Take it out to clean, to sleep, or whenever you like. It pops right back in.')}</span>
             </p>
           )}
 

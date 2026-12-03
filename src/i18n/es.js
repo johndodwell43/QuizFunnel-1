@@ -62,7 +62,7 @@ export const ES = {
   "offer.fewA": "Aquí tiene algunas de",
   "offer.fewB": "sus opciones.",
   "offer.from": "Desde {price}",
-  "offer.lead": "Este precio incluye la revisión de su dentista con licencia en EE. UU., su parcial hecha a la medida por un laboratorio dental de EE. UU., envío prepagado de 2 días con seguimiento de ida y vuelta, y ajustes con Fit Assurance™.",
+  "offer.lead": "Este precio incluye la revisión de su dentista con licencia en EE. UU., su parcial hecha a la medida por un laboratorio dental de EE. UU., envío exprés prepagado con seguimiento de ida y vuelta, y ajustes con Fit Assurance.",
   "offer.atc": "Agregar al carrito",
   "offer.or": "O BIEN",
   "offer.reward": "Se aplicó su descuento de {amount}",
