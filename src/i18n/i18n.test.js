@@ -10,6 +10,9 @@ import { PAGES, pageHead } from '../../scripts/pageHead.mjs';
 import { offerForAnswers } from '../lib/offerMatch.js';
 import { PRICING } from '../config.js';
 import { persistQuizLead } from '../lib/lead.js';
+import { saveQuizLead } from '../../api/saveLead.js';
+import { getTransformedRoutes } from '@vercel/routing-utils';
+import { META } from './meta.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -37,16 +40,22 @@ test('vercel.json serves /es and /newes, keeps /shop, and nuevasonrisa.com only 
   assert.equal(re.test('/'), true);
   assert.equal(re.test('/api/quiz-lead'), false);
   assert.ok(v.redirects.some((r) => r.source === '/shop' && r.destination === '/new' && !r.has));
+  // Vercel matches these strictly: '/:path*' misses the bare domain and any path ending in '/'.
+  // So the catch-all is '/(.*)' and /nueva is listed with and without the trailing slash.
   ['nuevasonrisa.com', 'www.nuevasonrisa.com'].forEach((host) => {
     const mine = v.redirects.filter((r) => r.has?.[0]?.type === 'host' && r.has[0].value === host);
-    const nueva = mine.find((r) => r.source === '/nueva');
-    const rest = mine.find((r) => r.source === '/:path*');
-    assert.equal(nueva.destination, 'https://quiz.klyrosdental.com/newes');
+    const rest = mine.find((r) => r.source === '/(.*)');
     assert.equal(rest.destination, 'https://quiz.klyrosdental.com/es');
-    assert.equal(nueva.permanent, true);
     assert.equal(rest.permanent, true);
-    // /nueva must come before the catch-all, and both before anything that serves a page.
-    assert.ok(v.redirects.indexOf(nueva) < v.redirects.indexOf(rest));
+    assert.equal(new RegExp(`^${rest.source}$`).test('/'), true);
+    ['/nueva', '/nueva/'].forEach((src) => {
+      const nueva = mine.find((r) => r.source === src);
+      assert.equal(nueva.destination, 'https://quiz.klyrosdental.com/newes');
+      assert.equal(nueva.permanent, true);
+      // /nueva must come before the catch-all.
+      assert.ok(v.redirects.indexOf(nueva) < v.redirects.indexOf(rest));
+    });
+    assert.equal(mine.some((r) => r.source.includes(':path')), false);
   });
 });
 
@@ -54,7 +63,7 @@ test('each page has its own lang, title, canonical and hreflang pair', () => {
   const html = read('../../index.html');
   const byPath = Object.fromEntries(PAGES.map((p) => [p.path, pageHead(html, p)]));
   assert.match(byPath['/es'], /<html lang="es">/);
-  assert.match(byPath['/es'], /<title>Klyros — Encuentre su ajuste<\/title>/);
+  assert.match(byPath['/es'], /<title>Klyros — Su nueva sonrisa<\/title>/);
   assert.match(byPath['/es'], /rel="canonical" href="https:\/\/quiz\.klyrosdental\.com\/es"/);
   assert.match(byPath['/es'], /hreflang="en" href="https:\/\/quiz\.klyrosdental\.com\/"/);
   assert.match(byPath['/newes'], /hreflang="en" href="https:\/\/quiz\.klyrosdental\.com\/new"/);
@@ -74,6 +83,9 @@ test('every Spanish line has an English read-back, and nothing is left over', ()
   });
 });
 
+// Shown in English only (hidden in Spanish by the SHOW flags in core.js), so they need no Spanish text.
+const ENGLISH_ONLY = /^(cmp\.warranty|cmp\.life|sms\.(take|off|yourPartial|subReward|apply)|help\.text)/;
+
 function sourceKeys() {
   const files = ['App.jsx', ...readdirSync(new URL('../components/', import.meta.url)).map((f) => `components/${f}`)]
     .filter((f) => f.endsWith('.jsx'));
@@ -86,8 +98,14 @@ function sourceKeys() {
 }
 
 test('every static t() key in the pages exists in es.js', () => {
-  const missing = [...sourceKeys()].filter((k) => k !== 'key' && !/^cmp\.warranty/.test(k) && !(k in ES));
+  const missing = [...sourceKeys()].filter((k) => k !== 'key' && !ENGLISH_ONLY.test(k) && !(k in ES));
   assert.deepEqual(missing, []);
+});
+
+test('no unused Spanish lines: every key in es.js is used by a page', () => {
+  const used = sourceKeys();
+  const dynamic = /^(q\.|sms\.update|order\.|faq\.\d|why\.\d|kit\.(brush|tablet|case)|help\.(how|faq|about|refund|privacy|terms|consent)|screen\.)/;
+  assert.deepEqual(Object.keys(ES).filter((k) => !used.has(k) && !dynamic.test(k)), []);
 });
 
 test('dynamic keys: quiz questions, pause screens, SMS updates, order steps, FAQ and Why rows', async () => {
@@ -108,8 +126,19 @@ test('dynamic keys: quiz questions, pause screens, SMS updates, order steps, FAQ
 });
 
 test('Spanish copy keeps the red lines', () => {
-  const banned = /gratis|gratuit|garant[ií]|sin riesgo|reembolso (total|completo)|calific|evit(a|e|ar) el consultorio|sin (un )?dentista|no (necesita|hace falta) (un )?dentista|en casa|desde casa|ahorr|recomendamos|h[aá]biles|\bhoras\b|semanas|1 año|reseña/i;
-  Object.entries(ES).forEach(([k, v]) => assert.equal(banned.test(v), false, `${k}: ${v}`));
+  const banned = /gratis|gratuit|garant[ií]|sin riesgo|reembolso (total|completo)|calific|evit(a|e|ar) el consultorio|sin (un )?dentista|no (necesita|hace falta) (un )?dentista|en casa|desde casa|ahorr|recomendamos|h[aá]biles|\bhoras\b|semanas|1 año|reseña|cubiert|\d+ días(?! posteriores)|m[aá]s pronto|duraci[oó]n|comidas favoritas|chat en vivo|en vivo|\bapp\b/i;
+  // 'de 60 días' is part of the approved Fit Assurance™ wording; a discount line only shows when a code was already earned.
+  // The quiz asks about a tooth removed in the last 90 days: a screening question, not a claim.
+  const allowed = { 'fit.approved': 1, 'faq.1.a': 1, 'why.4.why': 1, 'q.extraction.title': 1 };
+  Object.entries(ES).forEach(([k, v]) => {
+    const text = allowed[k] ? v.replace(/de 60 días|60 días posteriores|últimos 90 días/g, '') : v;
+    assert.equal(banned.test(text), false, `${k}: ${v}`);
+  });
+  assert.equal(banned.test(`${META.es.title} ${META.es.description}`), false);
+  assert.equal(/descuento/i.test(Object.entries(ES).filter(([k]) => k !== 'offer.reward').map(([, v]) => v).join(' ')), false);
+  ['lifespan', 'secondArch', 'textReward', 'textSupport'].forEach((f) => assert.equal(SHOW.es[f], false, f));
+  // The approved line is shown in the Fit Assurance block, not only stored.
+  assert.match(read('../components/OfferScreen.jsx'), /fitassure-body">\{t\('fit\.approved'/);
   assert.equal(SHOW.es.tradPrice, false);
   assert.equal(SHOW.es.savingsNote, false);
   assert.equal(SHOW.es.warranty, false);
@@ -160,28 +189,57 @@ test('shared pricing: 1 tooth on one arch is $459 / $758, 2-6 teeth $489 / $788,
   assert.equal(en.flex.name.includes('™'), false);
 });
 
-test('Spanish leads are tagged; English leads are not', async () => {
+test('Spanish leads are tagged in the browser request and in Klaviyo; English leads are not', async () => {
   const sent = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
-    sent.push(JSON.parse(init.body));
-    return { ok: true, json: async () => ({}) };
+    sent.push({ url: String(url), body: JSON.parse(init.body) });
+    return { ok: true, status: 200, json: async () => ({}), text: async () => '' };
   };
   try {
-    const base = { email: 'a@b.co', answers: {}, utm: {} };
-    const es = await persistQuizLead({ ...base, lang: 'es' }).catch(() => null);
-    const en = await persistQuizLead({ ...base }).catch(() => null);
-    if (sent.length >= 2) {
-      assert.equal(sent[0].lang, 'es');
-      assert.equal('lang' in sent[1], false);
-    }
-    assert.ok(es === null || es.lang === 'es');
-    assert.ok(en === null || !('lang' in en));
+    const es = await persistQuizLead({ email: 'a@b.co', lang: 'es' });
+    const en = await persistQuizLead({ email: 'a@b.co' });
+    assert.equal(sent[0].body.lang, 'es');
+    assert.equal('lang' in sent[1].body, false);
+    assert.equal(es.lang, 'es');
+    assert.equal('lang' in en, false);
+    // Server side: what Klaviyo receives.
+    sent.length = 0;
+    await saveQuizLead({ email: 'a@b.co', lang: 'es', utm_source: 'tt_bio' });
+    const esProfile = sent.find((r) => r.url.includes('/client/profiles/')).body.data.attributes.properties;
+    assert.equal(esProfile.quiz_lang, 'es');
+    assert.equal(esProfile.quiz_utm_source, 'tt_bio');
+    sent.length = 0;
+    await saveQuizLead({ email: 'a@b.co' });
+    assert.equal(sent.find((r) => r.url.includes('/client/profiles/')).body.data.attributes.properties.quiz_lang, 'en');
   } finally {
     globalThis.fetch = realFetch;
   }
-  const save = read('../../api/saveLead.js');
-  assert.match(save, /quiz_lang: utm\?\.lang === 'es' \? 'es' : 'en'/);
+});
+
+test("redirects really match, using Vercel's own route compiler", () => {
+  const v = JSON.parse(read('../../vercel.json'));
+  const { routes, error } = getTransformedRoutes({ redirects: v.redirects, rewrites: v.rewrites });
+  assert.equal(error, null);
+  const go = (host, path) => {
+    for (const r of routes) {
+      if (!r.src) continue;
+      if (r.has && !r.has.every((c) => c.type === 'host' && new RegExp(`^${c.value}$`).test(host))) continue;
+      if (new RegExp(r.src).test(path)) return r.headers?.Location ? `${r.status} ${r.headers.Location}` : `serve ${r.dest}`;
+    }
+    return 'file';
+  };
+  for (const host of ['nuevasonrisa.com', 'www.nuevasonrisa.com']) {
+    for (const path of ['/', '/x', '/x/y/', '/es', '/new', '/assets/a.js']) assert.equal(go(host, path), '308 https://quiz.klyrosdental.com/es', `${host}${path}`);
+    for (const path of ['/nueva', '/nueva/']) assert.equal(go(host, path), '308 https://quiz.klyrosdental.com/newes', `${host}${path}`);
+  }
+  const quiz = 'quiz.klyrosdental.com';
+  assert.equal(go(quiz, '/'), 'serve /index.html');
+  assert.equal(go(quiz, '/es'), 'serve /es.html');
+  assert.equal(go(quiz, '/newes'), 'serve /newes.html');
+  assert.equal(go(quiz, '/new'), 'serve /new.html');
+  assert.equal(go(quiz, '/shop'), '307 /new');
+  assert.equal(go(quiz, '/api/quiz-lead'), 'file');
 });
 
 test('Spanish routes set html lang, title, description and canonical', async () => {

@@ -1958,3 +1958,22 @@ body.has-popup { overflow: hidden; }
 /* Spanish pages (/es, /newes): same layout. Spanish words run longer, so the small line under the
    price may wrap onto two lines instead of pushing the card wider than the phone. */
 :lang(es) .yp-flat { white-space: normal; text-align: right; text-wrap: balance; }
+/* Spanish only, small phones. Spanish words run longer, so: the comparison chart columns may shrink
+   below their longest word, the Precision price is a touch smaller on phones, and the
+   price card name is a touch smaller so the price is never cut off at the edge. */
+:lang(es) .cmp3 { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 0.92fr); }
+:lang(es) .cmp3-cell, :lang(es) .cmp3-head { overflow-wrap: anywhere; }
+@media (max-width: 400px) { :lang(es) .offer-screen .pro-price { font-size: 27px; } }
+@media (max-width: 380px) {
+  :lang(es) .cmp3-cell { font-size: 13.5px; padding: 0 4px; }
+  :lang(es) .cmp3-head, :lang(es) .cmp3-pro .cmp3-head { font-size: 16.5px; }
+  :lang(es) .offer-screen .your-partial-name { font-size: 24px; }
+  :lang(es) .offer-screen .your-partial { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 380px) {
+  :lang(es) .hdr-title { font-size: 15px !important; letter-spacing: -0.01em; }
+}
+:lang(es) .atc-panel .atc-value li { font-size: 12.5px; }
+@media (max-width: 380px) {
+  :lang(es) .atc-panel .atc-value li { font-size: 11.5px; }
+}

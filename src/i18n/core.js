@@ -11,10 +11,11 @@ export function isDirectPath(pathname = '') {
 }
 
 // Things the English pages show that the Spanish pages leave out on purpose (red lines:
-// no savings, timeline, or warranty claims). Flip a flag here to bring one back.
+// no savings, timeline, warranty or durability claims; no text-for-a-discount offer; no text
+// support line until Spanish support exists). Flip a flag here to bring one back.
 export const SHOW = {
-  en: { tradPrice: true, savingsNote: true, warranty: true, fitBody: true },
-  es: { tradPrice: false, savingsNote: false, warranty: false, fitBody: false }
+  en: { tradPrice: true, savingsNote: true, warranty: true, fitBody: true, lifespan: true, secondArch: true, textReward: true, textSupport: true, placeholderDetails: true },
+  es: { tradPrice: false, savingsNote: false, warranty: false, fitBody: false, lifespan: false, secondArch: false, textReward: false, textSupport: false, placeholderDetails: false }
 };
 
 export function translate(lang, key, fallback, vars) {

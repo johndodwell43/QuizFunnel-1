@@ -46,6 +46,17 @@
       "permanent": true
     },
     {
+      "source": "/nueva/",
+      "has": [
+        {
+          "type": "host",
+          "value": "nuevasonrisa.com"
+        }
+      ],
+      "destination": "https://quiz.klyrosdental.com/newes",
+      "permanent": true
+    },
+    {
       "source": "/nueva",
       "has": [
         {
@@ -57,7 +68,18 @@
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/nueva/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.nuevasonrisa.com"
+        }
+      ],
+      "destination": "https://quiz.klyrosdental.com/newes",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
@@ -68,7 +90,7 @@
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",

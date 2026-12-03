@@ -5,9 +5,9 @@ export const META = {
     description: 'Find your fit. Custom partials reviewed by a licensed dentist and made in a U.S. lab.'
   },
   es: {
-    title: 'Klyros — Encuentre su ajuste',
+    title: 'Klyros — Su nueva sonrisa',
     description:
-      'Encuentre su ajuste. Prótesis parciales a su medida, revisadas por un dentista con licencia y hechas en un laboratorio de EE. UU.'
+      'Prótesis parciales a su medida, revisadas por un dentista con licencia y hechas en un laboratorio de EE. UU.'
   }
 };
 
