@@ -1977,3 +1977,7 @@ body.has-popup { overflow: hidden; }
 @media (max-width: 380px) {
   :lang(es) .atc-panel .atc-value li { font-size: 11.5px; }
 }
+
+/* Dec 2: the 'Smile, chew and talk' line moved under the cards: bold first line, regular second line */
+.offer-screen .cr-lead strong { display: block; margin-bottom: 2px; }
+.offer-screen .cr-lead .cr-sub { font-weight: 500; color: #2b3445; }

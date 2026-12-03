@@ -60,7 +60,7 @@ export const ES_READBACK = {
   "offer.fewA": "Here are some of",
   "offer.fewB": "your options.",
   "offer.from": "From {price}",
-  "offer.lead": "Custom-made by a technician at a U.S. dental lab, from your own molds, with a licensed dentist overseeing your case at every step.",
+  "offer.lead": "This price includes the review by your dentist licensed in the U.S., your partial custom made by a U.S. dental lab, prepaid 2-day shipping with tracking both ways, and adjustments with Fit Assurance™.",
   "offer.atc": "Add to cart",
   "offer.or": "OR ELSE",
   "offer.reward": "Your {amount} discount was applied",
