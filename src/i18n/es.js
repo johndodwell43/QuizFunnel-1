@@ -78,7 +78,7 @@ export const ES = {
   "yp.change": "Cambiar",
   "yp.flat": "Mismo precio, 2 a 6 dientes",
   "yp.flatOne": "Precio para 1 diente",
-  "yp.feel1": "Vuelva a sonreír, masticar y hablar con comodidad.",
+  "yp.feel1": "Vuelva a sonreír, masticar y hablar con confianza.",
   "yp.feel2": "Quítela para limpiarla, para dormir o cuando quiera. Vuelve a encajar fácilmente.",
   "arch.top": "Arriba",
   "arch.bottom": "Abajo",

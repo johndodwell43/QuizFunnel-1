@@ -76,7 +76,7 @@ export const ES_READBACK = {
   "yp.change": "Change",
   "yp.flat": "Same price, 2 to 6 teeth",
   "yp.flatOne": "Price for 1 tooth",
-  "yp.feel1": "Smile, chew and talk comfortably again.",
+  "yp.feel1": "Smile, chew and talk with confidence again.",
   "yp.feel2": "Take it out to clean it, to sleep, or whenever you want. It snaps back in easily.",
   "arch.top": "Top",
   "arch.bottom": "Bottom",
