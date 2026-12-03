@@ -1,6 +1,11 @@
 import React from 'react';
+import { useLang } from '../i18n/index.jsx';
 
 export default function QuestionScreen({ question, sel, onPick }) {
+  const { t } = useLang();
+  const qk = `q.${question.key}`;
+  const title = t(`${qk}.title`, question.title);
+  const sub = question.sub ? t(`${qk}.sub`, question.sub) : '';
   return (
     <main className="question-screen" data-screen-label={question.label}>
       <header className="question-card">
@@ -13,10 +18,10 @@ export default function QuestionScreen({ question, sel, onPick }) {
             textWrap: 'pretty'
           }}
         >
-          {question.title}
+          {title}
         </h1>
       </header>
-      {question.sub ? (
+      {sub ? (
         <p
           style={{
             fontSize: 'clamp(18px, 3vw, 21px)',
@@ -26,7 +31,7 @@ export default function QuestionScreen({ question, sel, onPick }) {
             padding: '0 20px'
           }}
         >
-          {question.sub}
+          {sub}
         </p>
       ) : null}
 
@@ -38,15 +43,16 @@ export default function QuestionScreen({ question, sel, onPick }) {
             : { display: 'flex', flexDirection: 'column', gap: 12 }
         }
       >
-        {question.opts.map(([label, value], i) => {
+        {question.opts.map(([englishLabel, value], i) => {
           const on = sel === i;
+          const label = /^\d/.test(value) ? englishLabel : t(`${qk}.opt.${value}`, englishLabel);
           const tile = question.layout === 'tiles' && /^\d/.test(value);
           if (tile) {
             return (
               <button
                 key={value}
                 onClick={() => onPick(question.key, value, i)}
-                aria-label={`${label} ${value === '1' ? 'tooth' : 'teeth'}`}
+                aria-label={`${label} ${value === '1' ? t('unit.tooth', 'tooth') : t('unit.teeth', 'teeth')}`}
                 style={{
                   minHeight: 72,
                   border: on ? '2px solid #111827' : '2px solid #8ec2f7',
@@ -115,8 +121,10 @@ export default function QuestionScreen({ question, sel, onPick }) {
           <path d="M9 12l2 2 4-4" />
         </svg>
         <p className="question-note" style={{ fontSize: 18, lineHeight: 1.5, margin: 0, textAlign: 'left', maxWidth: 460 }}>
-          A dentist licensed in your state reviews your answers and decides whether they can take
-          on your case. Your Klyros support team guides you from kit to finished partial.
+          {t(
+            'q.note',
+            'A dentist licensed in your state reviews your answers and decides whether they can take on your case. Your Klyros support team guides you from kit to finished partial.'
+          )}
         </p>
       </div>
     </main>

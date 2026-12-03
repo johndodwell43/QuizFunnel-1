@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ImagePlaceholder from './ImagePlaceholder.jsx';
-import { AFFIRM_LINE, DENTIST_LINE, LINKS, SMS_REWARD, money } from '../config.js';
+import { AFFIRM_LINE, DENTIST_LINE, LINKS, PRICING, SMS_REWARD, money } from '../config.js';
 import { emailCode, rewardEarned, rewardParams } from '../lib/reward.js';
 import { checkoutVariant } from '../lib/checkout.js';
 import {
@@ -24,6 +24,7 @@ import {
 } from '../lib/offerMatch.js';
 import { setupScrollTracking, trackOfferPageViewed, trackSendKitClicked } from '../lib/track.js';
 import { loadSavedCase, saveCase } from '../lib/savedCase.js';
+import { useLang } from '../i18n/index.jsx';
 
 const REVIEW_LINE =
   "A partner dentist licensed in your state reviews your photos and decides whether it's a fit. Placing your order starts that review.";
@@ -69,8 +70,9 @@ const PAY_MARKS = [
 ];
 
 function PayRow() {
+  const { t } = useLang();
   return (
-    <ul className="pay-marks" aria-label="Ways to pay">
+    <ul className="pay-marks" aria-label={t('pay.ways', 'Ways to pay')}>
       {PAY_MARKS.map((m) => (
         <li key={m.name} title={m.name} className={m.name === 'Apple Pay' ? 'is-apple' : undefined}>
           {m.svg}
@@ -96,14 +98,25 @@ const CheckIcon = () => (
 
 // Flex vs. Precision Pro, from the product facts. Price row is added from Shopify pricing.
 // What's different first (strongest first), then what both include.
-const COMPARE_ROWS = [
-  ['Material', 'DuraFlex', 'Valplast'],
-  ['Handmade', 'Start to finish', 'Finished by hand'],
-  ['Build process', 'More thorough', 'Standard'],
-  ['Longer lifespan', '✓', '—'],
-  ['Warranty', '1 year', '—']
-];
-const SHARED_ROWS = ['Tooth & gum shade match', 'Impression kit', 'Dentist review', 'U.S. dental lab', '2-day shipping', 'Klyros Fit Assurance'];
+function compareRows(t, show) {
+  return [
+    [t('cmp.material', 'Material'), 'DuraFlex', 'Valplast'],
+    [t('cmp.handmade', 'Handmade'), t('cmp.handmade.pro', 'Start to finish'), t('cmp.handmade.flex', 'Finished by hand')],
+    [t('cmp.build', 'Build process'), t('cmp.build.pro', 'More thorough'), t('cmp.build.flex', 'Standard')],
+    [t('cmp.life', 'Longer lifespan'), '✓', '—'],
+    ...(show.warranty ? [[t('cmp.warranty', 'Warranty'), t('cmp.warranty.pro', '1 year'), '—']] : [])
+  ];
+}
+function sharedRows(t) {
+  return [
+    t('shared.0', 'Tooth & gum shade match'),
+    t('shared.1', 'Impression kit'),
+    t('shared.2', 'Dentist review'),
+    t('shared.3', 'U.S. dental lab'),
+    t('shared.4', '2-day shipping'),
+    t('shared.5', 'Klyros Fit Assurance')
+  ];
+}
 
 const YesMark = ({ strong }) => (
   <span className={strong ? 'yes-mark is-strong' : 'yes-mark'} role="img" aria-label="Yes">
@@ -118,13 +131,13 @@ const cellValue = (v, strong) => (v === '✓' ? <YesMark strong={strong} /> : v 
 // Low end of the typical U.S. dental office fee range for a partial denture (ADA fee survey data via
 // dentalcosts.hellopearl.com, D5213, range $1,250–$3,280, updated May 2026). Shown as a comparison, not as our old price.
 const HELP_LINKS = [
-  ['How it works', LINKS.howItWorks],
-  ['FAQ', LINKS.faq],
-  ['About us', LINKS.about],
-  ['Refund policy', LINKS.refund],
-  ['Privacy policy', LINKS.privacy],
-  ['Terms of service', LINKS.terms],
-  ['Teledentistry consent', LINKS.consent]
+  ['help.how', 'How it works', LINKS.howItWorks],
+  ['help.faq', 'FAQ', LINKS.faq],
+  ['help.about', 'About us', LINKS.about],
+  ['help.refund', 'Refund policy', LINKS.refund],
+  ['help.privacy', 'Privacy policy', LINKS.privacy],
+  ['help.terms', 'Terms of service', LINKS.terms],
+  ['help.consent', 'Teledentistry consent', LINKS.consent]
 ];
 const DENTAL_OFFICE_FROM = 1250;
 
@@ -140,10 +153,14 @@ function AffirmMark() {
   );
 }
 
-const ARCH_WORD = { upper: 'Top', lower: 'Bottom' };
-const toothWord = (t) => {
-  const n = teethCount(t);
-  return `${n === 6 ? '6+' : n} ${n === 1 ? 'tooth' : 'teeth'}`;
+const archWord = (t, a) => (a === 'upper' ? t('arch.top', 'Top') : t('arch.bottom', 'Bottom'));
+const teethNum = (tt) => {
+  const n = teethCount(tt);
+  return n === 6 ? '6+' : String(n);
+};
+const toothWord = (t, tt) => {
+  const n = teethCount(tt);
+  return `${teethNum(tt)} ${n === 1 ? t('unit.tooth', 'tooth') : t('unit.teeth', 'teeth')}`;
 };
 
 function PartialPhoto({ arch, teeth }) {
@@ -220,27 +237,32 @@ function ProductGallery({ arch, teeth }) {
 
 const TEETH = ['1', '2', '3', '4', '5', '6+'];
 // "How many teeth to replace?" — one picker per arch; Both shows top and bottom separately.
-function TeethPickers({ arch, teeth, setTeeth, label = 'How many teeth to replace' }) {
+function TeethPickers({ arch, teeth, setTeeth, label }) {
+  const { t } = useLang();
   return (arch === 'both' ? ['upper', 'lower'] : [arch]).map((a) => (
     <React.Fragment key={a}>
       <p className="pick-label">
-        {label}
+        {label || t('pick.howMany', 'How many teeth to replace')}
         {arch === 'both' && (
           <>
-            {' on the '}
-            <strong className="pick-arch">{a === 'upper' ? 'top' : 'bottom'}</strong>
+            {t('pick.onThe', ' on the ')}
+            <strong className="pick-arch">{a === 'upper' ? t('pick.topLow', 'top') : t('pick.bottomLow', 'bottom')}</strong>
           </>
         )}
-        ?
+        {t('pick.end', '?')}
       </p>
-      <div className="teeth-row" role="group" aria-label={a === 'upper' ? 'Top teeth' : 'Bottom teeth'}>
+      <div className="teeth-row" role="group" aria-label={a === 'upper' ? t('pick.topTeeth', 'Top teeth') : t('pick.bottomTeeth', 'Bottom teeth')}>
         {TEETH.map((n) => (
           <button
             key={n}
             type="button"
             className={teeth[a] === n ? 'teeth-tile is-on' : 'teeth-tile'}
             aria-pressed={teeth[a] === n}
-            aria-label={`${n} ${n === '1' ? 'tooth' : 'teeth'} on the ${a === 'upper' ? 'top' : 'bottom'}`}
+            aria-label={t('pick.tileAria', '{n} {unit} on the {side}', {
+              n,
+              unit: n === '1' ? t('unit.tooth', 'tooth') : t('unit.teeth', 'teeth'),
+              side: a === 'upper' ? t('pick.topLow', 'top') : t('pick.bottomLow', 'bottom')
+            })}
             onClick={() => setTeeth((prev) => ({ ...prev, [a]: n }))}
           >
             {n}
@@ -254,8 +276,9 @@ function TeethPickers({ arch, teeth, setTeeth, label = 'How many teeth to replac
 
 // /new: a 2-tap popup over a blurred page. Tap where, tap how many, a short "matching" beat,
 // then the card behind it shows their arch, tooth count and price. Big buttons, almost no words.
-const POP_ARCHES = [['upper', 'Top'], ['lower', 'Bottom'], ['both', 'Both']];
 function CasePopup({ onDone, onClose }) {
+  const { t } = useLang();
+  const POP_ARCHES = [['upper', t('pick.top', 'Top')], ['lower', t('pick.bottom', 'Bottom')], ['both', t('pick.both', 'Both')]];
   const boxRef = useRef(null);
   const [step, setStep] = useState(0); // 0 = where, 1 = how many (top or only arch), 2 = how many bottom (Both), 3 = matching
   const [where, setWhere] = useState(null);
@@ -313,13 +336,13 @@ function CasePopup({ onDone, onClose }) {
     setTimeout(() => finish(where, c), 160);
   };
   const countFor = step === 2 ? 'lower' : where === 'both' ? 'upper' : where;
-  const title = step === 0 ? 'Where are your missing teeth?'
-    : where === 'both' ? (step === 1 ? 'How many on top?' : 'How many on the bottom?')
-    : 'How many teeth?';
-  const word = (a) => (a === 'upper' ? 'Top' : 'Bottom');
+  const title = step === 0 ? t('pick.where', 'Where are your missing teeth?')
+    : where === 'both' ? (step === 1 ? t('pop.topCount', 'How many on top?') : t('pop.bottomCount', 'How many on the bottom?'))
+    : t('pop.count', 'How many teeth?');
+  const word = (a) => archWord(t, a);
   const summary = where === 'both'
-    ? `Top ${count.upper} · Bottom ${count.lower}`
-    : where ? `${word(where)} · ${count[where]} ${count[where] === '1' ? 'tooth' : 'teeth'}` : '';
+    ? `${word('upper')} ${count.upper} · ${word('lower')} ${count.lower}`
+    : where ? `${word(where)} · ${count[where]} ${count[where] === '1' ? t('unit.tooth', 'tooth') : t('unit.teeth', 'teeth')}` : '';
 
   return (
     <div className="case-pop" onClick={step === 3 ? undefined : onClose}>
@@ -335,14 +358,14 @@ function CasePopup({ onDone, onClose }) {
         {step < 3 && (
           <div className="cp-top">
             {step > 0 ? (
-              <button type="button" className="cp-back" aria-label="Back" onClick={() => setStep(step - 1)}>
+              <button type="button" className="cp-back" aria-label={t('pop.back', 'Back')} onClick={() => setStep(step - 1)}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
               </button>
             ) : <span />}
-            <span className="cp-dots" aria-label={`Step ${step + 1} of ${total}`}>
+            <span className="cp-dots" aria-label={t('hdr.step', 'Step {n} of {total}', { n: step + 1, total })}>
               {Array.from({ length: total }, (_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}
             </span>
-            <button type="button" className="cp-x" aria-label="Close" onClick={onClose}>
+            <button type="button" className="cp-x" aria-label={t('pop.close', 'Close')} onClick={onClose}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
@@ -351,7 +374,7 @@ function CasePopup({ onDone, onClose }) {
         {step === 0 && (
           <>
             <h2 id="case-pop-title" className="cp-title">{title}</h2>
-            <div className="cp-arch" role="group" aria-label="Where are your missing teeth">
+            <div className="cp-arch" role="group" aria-label={t('pick.where', 'Where are your missing teeth?')}>
               {POP_ARCHES.map(([value, label]) => (
                 <button key={value} type="button" className={'cp-opt' + (where === value ? ' is-on' : '')} aria-pressed={where === value} onClick={(e) => pickWhere(value, e)}>
                   <ArchGlyph arch={value} />
@@ -378,7 +401,7 @@ function CasePopup({ onDone, onClose }) {
         {step === 3 && (
           <div className="cp-match" role="status" aria-live="polite">
             <span className="cp-spin" aria-hidden="true" />
-            <h2 id="case-pop-title" className="cp-title">Matching your partial…</h2>
+            <h2 id="case-pop-title" className="cp-title">{t('pop.match', 'Matching your partial…')}</h2>
             <p className="cp-sum">{summary}</p>
           </div>
         )}
@@ -395,6 +418,7 @@ function ArchGlyph({ arch }) {
 
 // Quiz result hero: big blue card, the partial(s) for their answers, short callouts on top.
 function HeroShot({ arch, teeth }) {
+  const { t } = useLang();
   const [failed, setFailed] = useState(false);
   const src = partialImage(arch, teeth);
   return failed ? (
@@ -402,7 +426,7 @@ function HeroShot({ arch, teeth }) {
       <span>{arch === 'lower' ? 'Bottom' : 'Top'} partial</span>
     </div>
   ) : (
-    <img src={src} alt={`${arch === 'lower' ? 'Bottom' : 'Top'} partial, ${toothWord(teeth)}`} width="1200" height="800" onError={() => setFailed(true)} />
+    <img src={src} alt={`${arch === 'lower' ? 'Bottom' : 'Top'} partial, ${toothWord(t, teeth)}`} width="1200" height="800" onError={() => setFailed(true)} />
   );
 }
 
@@ -463,27 +487,29 @@ function InsertClip() {
 
 // Precision Pro photo on the blue card, shown when "What's the difference?" is open; hidden until the file exists.
 function ProShot() {
+  const { t } = useLang();
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
     <span className="pro-shot">
-      <img src="/images/partials/precision-partial.webp" alt="Precision Partial Pro" width="1200" height="743" onError={() => setFailed(true)} />
+      <img src="/images/partials/precision-partial.webp" alt={t('alt.pro', 'Precision Partial Pro')} width="1200" height="743" onError={() => setFailed(true)} />
     </span>
   );
 }
 
 function HeroCard({ shots, teeth }) {
+  const { t } = useLang();
   const tileClipRef = useAutoLoop();
   return (
     <figure className="hero-card hv">
       <div className="hv-kit">
-        <img src="/images/offer/kit-banner.webp" alt="The Klyros impression kit" width="720" height="218" />
-        <span>Kit included</span>
+        <img src="/images/offer/kit-banner.webp" alt={t('hero.kitAlt', 'The Klyros impression kit')} width="720" height="218" />
+        <span>{t('hero.kit', 'Kit included')}</span>
       </div>
       <div className="hv-body">
         <div className="hv-left">
-          <img className="hv-partial" src="/images/partials/flex-partial.webp" alt="Flex Partial" width="1158" height="711" />
-          <div className="hv-range" aria-label="Partials for different gaps">
+          <img className="hv-partial" src="/images/partials/flex-partial.webp" alt={t('alt.flex', 'Flex Partial')} width="1158" height="711" />
+          <div className="hv-range" aria-label={t('hero.range', 'Partials for different gaps')}>
             {['p1', 'p2', 'p4', 'pmany'].map((k) => (
               <img key={k} src={`/images/partials/range-${k}.webp`} alt="" loading="lazy" />
             ))}
@@ -491,9 +517,9 @@ function HeroCard({ shots, teeth }) {
         </div>
         <div className="hv-side">
           <figure className="hv-tile hv-ba">
-            <img src="/images/offer/hero-ba.webp" alt="A real patient's smile before and after a partial" width="520" height="528" />
-            <i className="hv-tag">Before</i>
-            <i className="hv-tag hv-tag--after">After</i>
+            <img src="/images/offer/hero-ba.webp" alt={t('hero.baAlt', "A real patient's smile before and after a partial")} width="520" height="528" />
+            <i className="hv-tag">{t('ba.before', 'Before')}</i>
+            <i className="hv-tag hv-tag--after">{t('ba.after', 'After')}</i>
           </figure>
           <figure className="hv-tile">
             <video
@@ -505,7 +531,7 @@ function HeroCard({ shots, teeth }) {
               loop
               playsInline
               preload="auto"
-              aria-label="A Flex Partial being put in"
+              aria-label={t('hero.videoAria', 'A Flex Partial being put in')}
             />
           </figure>
         </div>
@@ -561,12 +587,13 @@ const WHY_ICONS = {
 
 // "What you get with Klyros": one card per row (icon + title, then what you get vs. why it matters).
 function WhyKlyros({ href, onBuy, name, price }) {
+  const { t } = useLang();
   return (
-    <section className="why" aria-label="What you get with Klyros">
+    <section className="why" aria-label={t('why.aria', 'What you get with Klyros')}>
       <h2 className="why-title">
-        Everything that's included with your{' '}
+        {t('why.title1', "Everything that's included with your")}{' '}
         <span className="why-smile">
-          new smile
+          {t('gate.newSmile', 'new smile')}
           <svg className="why-smile-face" viewBox="0 0 32 26" aria-hidden="true" focusable="false">
             <ellipse cx="10.5" cy="7" rx="2.7" ry="4" fill="currentColor" />
             <ellipse cx="21.5" cy="7" rx="2.7" ry="4" fill="currentColor" />
@@ -575,8 +602,12 @@ function WhyKlyros({ href, onBuy, name, price }) {
         </span>
       </h2>
       <div className="why-grid">
-        {WHY_ROWS.map(([icon, title, get, why]) => (
-          <article key={title} className="why-card">
+        {WHY_ROWS.map(([icon, englishTitle, englishGet, englishWhy], i) => {
+          const title = t(`why.${i}.title`, englishTitle);
+          const get = t(`why.${i}.get`, englishGet);
+          const why = t(`why.${i}.why`, englishWhy);
+          return (
+          <article key={englishTitle} className="why-card">
             <header>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {WHY_ICONS[icon]}
@@ -589,14 +620,15 @@ function WhyKlyros({ href, onBuy, name, price }) {
               <span className="why-why">{why}</span>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
       <a className="why-cta" href={href} onClick={onBuy} data-checkout-mid>
         <span className="why-cta-text">
-          <strong>The sooner your impressions are in, the sooner a professional lab tech can start on your partial.</strong>
-          <span className="cta-price"><b>{name}</b> · {price}. Everything above is included.</span>
+          <strong>{t('why.cta', 'The sooner your impressions are in, the sooner a professional lab tech can start on your partial.')}</strong>
+          <span className="cta-price"><b>{name}</b> · {price}. {t('why.included', 'Everything above is included.')}</span>
         </span>
-        <span className="why-cta-btn">Start my case</span>
+        <span className="why-cta-btn">{t('why.btn', 'Start my case')}</span>
       </a>
     </section>
   );
@@ -605,6 +637,7 @@ function WhyKlyros({ href, onBuy, name, price }) {
 // Fit Assurance block near the bottom: answers "what if it doesn't fit?" before the footer.
 // Shows which partial is in the cart: filled "Selected" or an empty "Select".
 function SelFlag({ on }) {
+  const { t } = useLang();
   return (
     <span className={on ? 'sel-flag is-on' : 'sel-flag'} aria-hidden="true">
       <span className="sel-dot">
@@ -612,31 +645,34 @@ function SelFlag({ on }) {
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         )}
       </span>
-      {on ? 'Selected' : 'Select'}
+      {on ? t('sel.on', 'Selected') : t('sel.off', 'Select')}
     </span>
   );
 }
 
 function FitAssurance() {
+  const { t, show } = useLang();
   return (
-    <section className="fitassure" aria-label="Klyros Fit Assurance">
+    <section className="fitassure" aria-label={t('fit.aria', 'Klyros Fit Assurance')}>
       <div className="fitassure-shield" aria-hidden="true">
         <svg viewBox="0 0 64 72" width="86" height="96">
           <path d="M32 3 6 13v22c0 17 11 28 26 34 15-6 26-17 26-34V13L32 3z" fill="#1d4ed8" />
           <path d="M32 9 11 17v18c0 14 9 23 21 28 12-5 21-14 21-28V17L32 9z" fill="#2563eb" />
           <path d="M20 37l8 8 16-17" fill="none" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span className="fitassure-ribbon">Klyros Fit Assurance</span>
+        <span className="fitassure-ribbon">{t('fit.ribbon', 'Klyros Fit Assurance')}</span>
       </div>
-      <p className="fitassure-kicker">You're probably wondering&hellip;</p>
-      <h2 className="fitassure-title">What if it doesn't fit?</h2>
-      <p className="fitassure-lead">It's covered. Every Klyros partial comes with Fit Assurance, at no extra charge.</p>
-      <p className="fitassure-body">
-        A good fit is the whole point. If yours needs work, we adjust it. If it still isn't right, we remake it once. It's part of
-        your order, not an add-on.
-      </p>
+      <p className="fitassure-kicker">{t('fit.kicker', "You're probably wondering…")}</p>
+      <h2 className="fitassure-title">{t('fit.title', "What if it doesn't fit?")}</h2>
+      <p className="fitassure-lead">{t('fit.lead', "It's covered. Every Klyros partial comes with Fit Assurance, at no extra charge.")}</p>
+      {show.fitBody && (
+        <p className="fitassure-body">
+          A good fit is the whole point. If yours needs work, we adjust it. If it still isn't right, we remake it once. It's part of
+          your order, not an add-on.
+        </p>
+      )}
       <a href={LINKS.refund} target="_blank" rel="noopener" className="fitassure-link">
-        Read the Fit Assurance details
+        {t('fit.link', 'Read the Fit Assurance details')}
       </a>
     </section>
   );
@@ -649,6 +685,7 @@ const KIT_ITEMS = [
   ['tablet', '9', 'cleaning tablets'],
   ['case', '2', 'denture cases']
 ];
+const KIT_KEYS = { brush: 'kit.brush', tablet: 'kit.tablet', case: 'kit.case' };
 
 function KitIcon({ name }) {
   if (name === 'tablet') {
@@ -692,21 +729,22 @@ function KitIcon({ name }) {
 }
 
 function AftercareKit() {
+  const { t } = useLang();
   return (
-    <div className="kit-inc" role="note" aria-label="Aftercare kit included with your partial">
+    <div className="kit-inc" role="note" aria-label={t('kit.aria', 'Aftercare kit included with your partial')}>
       <span className="kit-inc-box" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
       </span>
       <div className="kit-inc-body">
         <p className="kit-inc-title">
-          Aftercare kit included
-          <span>Ships with your finished partial denture, on us</span>
+          {t('kit.title', 'Aftercare kit included')}
+          <span>{t('kit.sub', 'Ships with your finished partial denture, on us')}</span>
         </p>
         <ul className="kit-inc-items">
           {KIT_ITEMS.map(([icon, count, label, note]) => (
             <li key={icon}>
               <span className="kit-inc-ico"><KitIcon name={icon} /></span>
-              <span className="kit-inc-txt"><b>{count}</b> {label}</span>
+              <span className="kit-inc-txt"><b>{count}</b> {t(KIT_KEYS[icon], label)}</span>
               {note && <span className="kit-inc-note">{note}</span>}
             </li>
           ))}
@@ -727,7 +765,8 @@ const DIRECT_ARCHES = ['upper', 'lower', 'both'];
 
 // direct: visitor came straight from the website (no quiz), so they pick arch and teeth here.
 export default function OfferScreen({ answers = {}, inPersonFirst = false, direct = false }) {
-  const initial = offerForAnswers(answers);
+  const { t, lang, isEs, show } = useLang();
+  const initial = offerForAnswers(answers, { lang });
   const arches = direct ? DIRECT_ARCHES : archOptions(answers.arch);
   // Separate counts so 'Both' can be e.g. 2 on top and 3 on the bottom.
   // /new starts from the visitor's own saved answers (same device, 30 days) or with nothing picked.
@@ -754,17 +793,17 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
   const checkoutRef = useRef(null);
   const [sticky, setSticky] = useState(false);
   // On one arch, 1 tooth has its own price; 2-6 teeth share the arch price.
-  const offer = offerForAnswers({ arch: arch || 'upper', teeth: arch && arch !== 'both' ? teeth[arch] : undefined });
+  const offer = offerForAnswers({ arch: arch || 'upper', teeth: arch && arch !== 'both' ? teeth[arch] : undefined }, { lang });
   const needArches = arch === 'both' ? ['upper', 'lower'] : arch ? [arch] : [];
   const ready = !direct || (needArches.length > 0 && needArches.every((a) => teeth[a]));
   const active = activeChoice(offer, selected);
-  const oneArchPrice = activeChoice(offerForAnswers({ arch: 'upper' }), selected).price;
-  const fromPrice = activeChoice(offerForAnswers({ arch: 'upper', teeth: '1' }), selected).price;
-  const fromFlex = offerForAnswers({ arch: 'upper', teeth: '1' }).flex.price;
-  const fromPro = offerForAnswers({ arch: 'upper', teeth: '1' }).precision.price;
+  const oneArchPrice = activeChoice(offerForAnswers({ arch: 'upper' }, { lang }), selected).price;
+  const fromPrice = activeChoice(offerForAnswers({ arch: 'upper', teeth: '1' }, { lang }), selected).price;
+  const fromFlex = offerForAnswers({ arch: 'upper', teeth: '1' }, { lang }).flex.price;
+  const fromPro = offerForAnswers({ arch: 'upper', teeth: '1' }, { lang }).precision.price;
   const startArch = arch === 'both' || !arch ? 'upper' : arch;
-  const startPrice = activeChoice(offerForAnswers({ arch: startArch, teeth: teeth[startArch] }), selected).price;
-  const bothPrice = activeChoice(offerForAnswers({ arch: 'both' }), selected).price;
+  const startPrice = activeChoice(offerForAnswers({ arch: startArch, teeth: teeth[startArch] }, { lang }), selected).price;
+  const bothPrice = activeChoice(offerForAnswers({ arch: 'both' }, { lang }), selected).price;
   const secondArchPrice = bothPrice - oneArchPrice;
   const secondArchOff = oneArchPrice - secondArchPrice;
   const shots = arch === 'both' ? ['upper', 'lower'] : [arch];
@@ -794,16 +833,16 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
   const reward = rewardEarned();
   const total = Math.max(0, active.price - (reward ? SMS_REWARD.amount : 0));
   // Price shown on the lower buy buttons; /new shows the starting price until an arch is picked.
-  const priceText = ready ? money(total) : `From ${money(fromPrice)}`;
+  const priceText = ready ? money(total) : t('offer.from', 'From {price}', { price: money(fromPrice) });
   const flatLine = !ready
-    ? `1 tooth ${money(fromFlex)} · 2 to 6 teeth ${money(offerForAnswers({ arch: 'upper' }).flex.price)}`
+    ? t('yp.flatRange', '1 tooth {one} · 2 to 6 teeth {many}', { one: money(fromFlex), many: money(offerForAnswers({ arch: 'upper' }, { lang }).flex.price) })
     : arch === 'both'
-      ? 'Both arches together'
+      ? t('yp.flatBoth', 'Both arches together')
       : offer.flex.oneTooth
-        ? 'Price for 1 tooth'
-        : 'Same price for 2 to 6 teeth';
+        ? t('yp.flatOne', 'Price for 1 tooth')
+        : t('yp.flat', 'Same price for 2 to 6 teeth');
   const orderArches = arch === 'both' ? ['upper', 'lower'] : arch ? [arch] : [];
-  const orderSpec = orderArches.map((a) => `${ARCH_WORD[a]}: ${toothWord(teeth[a])}`).join(' · ');
+  const orderSpec = orderArches.map((a) => `${archWord(t, a)}: ${toothWord(t, teeth[a])}`).join(' · ');
 
   // Choose / No thanks in the compare chart: set the pick, close the chart, and bring
   // both cards plus the Add to cart total back into view so the change is obvious.
@@ -856,7 +895,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
       return;
     }
     const tracking = { ...trackSendKitClicked(active.sku, offer.arch, active.price), ...toothAttributes(offer.arch, teeth), ...rewardParams() };
-    checkoutVariant(active.variantId, tracking);
+    checkoutVariant(active.variantId, tracking, lang);
   };
 
   return (
@@ -866,17 +905,17 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
         <header className="cr-head cr-head--direct">
           <h1 className="cr-title">
             <span className="cr-pill">
-              Here are a few of<br className="cr-br" /> your options.
+              {t('offer.fewA', 'Here are a few of')}<br className="cr-br" /> {t('offer.fewB', 'your options.')}
             </span>
           </h1>
         </header>
       ) : (
         <header className="cr-head">
           <h1 className="cr-title">
-            <span className="cr-pill">Based on your results...</span>
+            <span className="cr-pill">{t('offer.based', 'Based on your results...')}</span>
           </h1>
           <p className="cr-sub">
-            <span className="u-smile">Here are a few of your options.</span>
+            <span className="u-smile">{t('offer.few', 'Here are a few of your options.')}</span>
           </p>
         </header>
       )}
@@ -900,7 +939,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
               }}
             >
               <span className="yp-flagrow">
-                {(!direct || saved) && <span className="yp-badge">{direct ? 'Your partial' : 'Recommended for you'}</span>}
+                {(!direct || saved) && <span className="yp-badge">{direct ? t('yp.yours', 'Your partial') : t('yp.rec', 'Recommended for you')}</span>}
                 <SelFlag on={selected === 'flex'} />
               </span>
               <span className="your-partial-name">
@@ -909,14 +948,14 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                 <span className="yp-answers">
                   {orderArches.map((a) => (
                     <span key={a} className="yp-row">
-                      <span className="yp-k">{arch === 'both' ? ARCH_WORD[a] + ' arch' : 'Arch'}</span>
-                      <span className="yp-v">{arch === 'both' ? toothWord(teeth[a]) : ARCH_WORD[a]}</span>
+                      <span className="yp-k">{arch === 'both' ? (a === 'upper' ? t('yp.archTop', 'Top arch') : t('yp.archBottom', 'Bottom arch')) : t('yp.arch', 'Arch')}</span>
+                      <span className="yp-v">{arch === 'both' ? toothWord(t, teeth[a]) : archWord(t, a)}</span>
                     </span>
                   ))}
                   {arch !== 'both' && (
                     <span className="yp-row">
-                      <span className="yp-k">Teeth to replace</span>
-                      <span className="yp-v">{toothWord(teeth[arch]).replace(/ (tooth|teeth)$/, '')}</span>
+                      <span className="yp-k">{t('yp.teeth', 'Teeth to replace')}</span>
+                      <span className="yp-v">{teethNum(teeth[arch])}</span>
                     </span>
                   )}
                   {direct && (
@@ -928,16 +967,16 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                         setPopup(true);
                       }}
                     >
-                      Change
+                      {t('yp.change', 'Change')}
                     </button>
                   )}
                 </span>
                 )}
               </span>
               <span className="yp-price">
-                <span className="yp-ref-label">Traditional options</span>
-                <s className="yp-ref">{money(DENTAL_OFFICE_FROM * (offer.arch === 'both' ? 2 : 1))}+</s>
-                <span className="your-partial-price">{ready ? money(offer.flex.price) : <><small className="yp-from">From </small>{money(fromFlex)}</>}</span>
+                {show.tradPrice && <span className="yp-ref-label">Traditional options</span>}
+                {show.tradPrice && <s className="yp-ref">{money(DENTAL_OFFICE_FROM * (offer.arch === 'both' ? 2 : 1))}+</s>}
+                <span className="your-partial-price">{ready ? money(offer.flex.price) : <><small className="yp-from">{t('offer.fromWord', 'From ')}</small>{money(fromFlex)}</>}</span>
                 <span className="yp-flat">{flatLine}</span>
               </span>
               {direct && !ready && (
@@ -949,12 +988,12 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                     setPopup(true);
                   }}
                 >
-                  See your price
+                  {t('offer.see', 'See your price')}
                 </button>
               )}
               <span className="yp-feel">
-                <strong>Smile, chew and talk with ease again.</strong> Take it out to clean, to sleep, or whenever you like. It pops
-                right back in.
+                <strong>{t('yp.feel1', 'Smile, chew and talk with ease again.')}</strong>{' '}
+                {t('yp.feel2', 'Take it out to clean, to sleep, or whenever you like. It pops right back in.')}
               </span>
             </div>
           )}
@@ -981,15 +1020,15 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                 >
                   <SelFlag on={selected === 'precision'} />
                   <span className="pro-headrow">
-                    <span className="pro-name">Precision Partial Pro</span>
-                    <span className="pro-price">{ready ? money(offer.precision.price) : `From ${money(fromPro)}`}</span>
+                    <span className="pro-name">{t('pro.name', 'Precision Partial Pro')}</span>
+                    <span className="pro-price">{ready ? money(offer.precision.price) : t('offer.from', 'From {price}', { price: money(fromPro) })}</span>
                   </span>
                   {proOpen && <ProShot />}
-                  <span className="pro-why">Our premium partial, handcrafted start to finish and backed by a 1-year warranty.</span>
+                  <span className="pro-why">{show.warranty ? 'Our premium partial, handcrafted start to finish and backed by a 1-year warranty.' : t('pro.why', 'Our premium partial, handcrafted start to finish.')}</span>
                 </div>
                 <div className="pro-cta-wrap">
                   <button type="button" className="pro-cta" aria-expanded={proOpen} onClick={() => setProOpen((v) => !v)}>
-                    {proOpen ? 'Hide the difference' : "What's the difference?"}
+                    {proOpen ? t('pro.hide', 'Hide the difference') : t('pro.diff', "What's the difference?")}
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M6 9l6 6 6-6" />
                     </svg>
@@ -997,26 +1036,26 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                 </div>
                 {proOpen && (
                   <div className="both-body">
-<div className="cmp3" role="table" aria-label="Precision Pro vs. Flex Partial">
+<div className="cmp3" role="table" aria-label={t('cmp.aria', 'Precision Pro vs. Flex Partial')}>
                       <div className="cmp3-col cmp3-labels" role="rowgroup">
                         <div className="cmp3-head" aria-hidden="true" />
-                        {COMPARE_ROWS.map(([label]) => (
+                        {compare.map(([label]) => (
                           <div key={label} className="cmp3-cell" role="rowheader">{label}</div>
                         ))}
-                        <div className="cmp3-cell cmp3-sep" role="rowheader"><span className="cmp3-both">Both include</span></div>
-                        {SHARED_ROWS.map((label) => (
+                        <div className="cmp3-cell cmp3-sep" role="rowheader"><span className="cmp3-both">{t('cmp.both', 'Both include')}</span></div>
+                        {shared.map((label) => (
                           <div key={label} className="cmp3-cell" role="rowheader">{label}</div>
                         ))}
-                        <div className="cmp3-cell cmp3-price" role="rowheader">Price</div>
+                        <div className="cmp3-cell cmp3-price" role="rowheader">{t('cmp.price', 'Price')}</div>
                       </div>
                       <div className={selected === 'precision' ? 'cmp3-col cmp3-pro is-sel' : 'cmp3-col cmp3-pro'} role="rowgroup">
-                        <span className="cmp3-tag">Upgrade</span>
-                        <div className="cmp3-head" role="columnheader">Precision Pro</div>
-                        {COMPARE_ROWS.map(([label, pro]) => (
+                        <span className="cmp3-tag">{t('cmp.upgrade', 'Upgrade')}</span>
+                        <div className="cmp3-head" role="columnheader">{t('cmp.headPro', 'Precision Pro')}</div>
+                        {compare.map(([label, pro]) => (
                           <div key={label} className="cmp3-cell" role="cell">{cellValue(pro, true)}</div>
                         ))}
-                        <div className="cmp3-cell cmp3-sep" aria-hidden="true"><span className="cmp3-same">Same</span></div>
-                        {SHARED_ROWS.map((label) => (
+                        <div className="cmp3-cell cmp3-sep" aria-hidden="true"><span className="cmp3-same">{t('cmp.same', 'Same')}</span></div>
+                        {shared.map((label) => (
                           <div key={label} className="cmp3-cell" role="cell"><YesMark /></div>
                         ))}
                         <div className="cmp3-cell cmp3-price" role="cell">
@@ -1024,26 +1063,26 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                         </div>
                       </div>
                       <div className="cmp3-col cmp3-flex" role="rowgroup">
-                        <div className="cmp3-head" role="columnheader">Flex Partial</div>
-                        {COMPARE_ROWS.map(([label, , flex]) => (
+                        <div className="cmp3-head" role="columnheader">{t('cmp.headFlex', 'Flex Partial')}</div>
+                        {compare.map(([label, , flex]) => (
                           <div key={label} className="cmp3-cell" role="cell">{cellValue(flex, false)}</div>
                         ))}
-                        <div className="cmp3-cell cmp3-sep" aria-hidden="true"><span className="cmp3-same">Same</span></div>
-                        {SHARED_ROWS.map((label) => (
+                        <div className="cmp3-cell cmp3-sep" aria-hidden="true"><span className="cmp3-same">{t('cmp.same', 'Same')}</span></div>
+                        {shared.map((label) => (
                           <div key={label} className="cmp3-cell" role="cell"><YesMark /></div>
                         ))}
                         <div className="cmp3-cell cmp3-price" role="cell">{money(offer.flex.price)}</div>
                       </div>
                     </div>
                     <button type="button" className="both-pick pro-choose" onClick={() => pickAndClose('precision')}>
-                      Choose Precision Pro
+                      {t('pro.choose', 'Choose Precision Pro')}
                     </button>
                     <button
                       type="button"
                       className="pro-skip"
                       onClick={() => pickAndClose('flex')}
                     >
-                      No thanks, keep Flex Partial
+                      {t('pro.skip', 'No thanks, keep Flex Partial')}
                     </button>
                   </div>
                 )}
@@ -1054,7 +1093,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
           {(
             <p className="cr-lead">
               <span className="sr-only" data-match-price>{money(offer.flex.price)}</span>
-              Custom-made by a U.S. dental lab technician from your own impressions, with a licensed dentist overseeing your case at every step.
+              {t('offer.lead', 'Custom-made by a U.S. dental lab technician from your own impressions, with a licensed dentist overseeing your case at every step.')}
             </p>
           )}
 
@@ -1062,17 +1101,16 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
           {inPersonFirst && (
             <div className="offer-visit">
               <p>
-                <strong>See a dentist in person first.</strong> Pain, swelling,
-                a loose tooth, or bleeding needs an in-person visit before a partial is planned. A licensed
-                dentist in your state can tell you what is going on.
+                <strong>{t('visit.strong', 'See a dentist in person first.')}</strong>{' '}
+                {t('visit.body', 'Pain, swelling, a loose tooth, or bleeding needs an in-person visit before a partial is planned. A licensed dentist in your state can tell you what is going on.')}
               </p>
             </div>
           )}
 
           {!direct && arches.length > 1 && (
             <>
-              <p className="opt-label">Your plan</p>
-              <div className="plan-list" role="group" aria-label="Arch">
+              <p className="opt-label">{t('plan.label', 'Your plan')}</p>
+              <div className="plan-list" role="group" aria-label={t('yp.arch', 'Arch')}>
                 <button
                   type="button"
                   className={arch !== 'both' ? 'plan-row plan-row-stack is-on' : 'plan-row plan-row-stack'}
@@ -1080,22 +1118,30 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                   onClick={() => setArch(arch === 'both' ? 'upper' : arch)}
                 >
                   <span className="plan-top">
-                    <span className="plan-title">Just one arch for now</span>
+                    <span className="plan-title">{t('plan.one', 'Just one arch for now')}</span>
                     <span className="plan-price">{money(startPrice)}</span>
                   </span>
                   <span className="plan-detail" data-second-arch>
-                    If you're satisfied, we'll take {money(secondArchOff)} off your second arch:
-                    <span className="second-price">
-                      <s>{money(oneArchPrice)}</s> <strong>{money(secondArchPrice)}</strong>
-                    </span>
+                    {show.savingsNote ? (
+                      <>
+                        If you're satisfied, we'll take {money(secondArchOff)} off your second arch:
+                        <span className="second-price">
+                          <s>{money(oneArchPrice)}</s> <strong>{money(secondArchPrice)}</strong>
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        {t('plan.second', 'If you are satisfied, your second arch is {price}:', { price: money(secondArchPrice) })}
+                      </>
+                    )}
                     <span className="second-when">
-                      Order within 60 days after your first case is finished.
+                      {t('plan.when', 'Order within 60 days after your first case is finished.')}
                     </span>
                   </span>
                 </button>
                 {arch !== 'both' && (
-                  <div className="pick-row pick-row-2" role="group" aria-label="Which arch first">
-                    {[['upper', 'Top'], ['lower', 'Bottom']].map(([value, label]) => (
+                  <div className="pick-row pick-row-2" role="group" aria-label={t('plan.first', 'Which arch first')}>
+                    {[['upper', t('pick.top', 'Top')], ['lower', t('pick.bottom', 'Bottom')]].map(([value, label]) => (
                       <button
                         key={value}
                         type="button"
@@ -1115,7 +1161,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                     aria-expanded={bothOpen || arch === 'both'}
                     onClick={() => setBothOpen((v) => !v)}
                   >
-                    <span>I'm interested in replacing both top and bottom</span>
+                    <span>{t('plan.both', "I'm interested in replacing both top and bottom")}</span>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M6 9l6 6 6-6" />
                     </svg>
@@ -1123,19 +1169,19 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                   {(bothOpen || arch === 'both') && (
                     <div className="both-body">
                       <p className="both-line">
-                        Both arches together:{' '}
+                        {t('plan.bothLine', 'Both arches together:')}{' '}
                         <span className="second-price">
-                          <s>{money(oneArchPrice * 2)}</s> <strong>{money(bothPrice)}</strong>
+                          {show.savingsNote && <s>{money(oneArchPrice * 2)}</s>} <strong>{money(bothPrice)}</strong>
                         </span>
                       </p>
-                      <p className="both-note">{money(oneArchPrice * 2 - bothPrice)} less than ordering each arch on its own.</p>
+                      {show.savingsNote && <p className="both-note">{money(oneArchPrice * 2 - bothPrice)} less than ordering each arch on its own.</p>}
                       <button
                         type="button"
                         className={arch === 'both' ? 'both-pick is-on' : 'both-pick'}
                         aria-pressed={arch === 'both'}
                         onClick={() => setArch(arch === 'both' ? 'upper' : 'both')}
                       >
-                        {arch === 'both' ? 'Both arches selected ✓' : `Choose both for ${money(bothPrice)}`}
+                        {arch === 'both' ? t('plan.bothOn', 'Both arches selected ✓') : t('plan.bothPick', 'Choose both for {price}', { price: money(bothPrice) })}
                       </button>
                     </div>
                   )}
@@ -1150,7 +1196,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
           )}
 
           <p className={ready ? 'offer-selected sr-only' : 'offer-selected'} data-selected-offer>
-            {ready ? purchaseLine(active) : 'Answer 2 quick questions to see your price'}
+            {ready ? purchaseLine(active) : t('offer.answer2', 'Answer 2 quick questions to see your price')}
           </p>
           <a
             ref={checkoutRef}
@@ -1160,7 +1206,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
             aria-disabled={!ready}
             onClick={buy}
           >
-            <span>{ready ? 'Add to cart' : 'See your price'}</span>
+            <span>{ready ? t('offer.atc', 'Add to cart') : t('offer.see', 'See your price')}</span>
             <span>{ready ? money(total) : ''}</span>
           </a>
 
@@ -1171,19 +1217,19 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
               <div className="atc-panel">
                 {credit && (
                   <p className="atc-reward" data-email-credit>
-                    Email offer applies at checkout <CheckIcon />
+                    {t('offer.email', 'Email offer applies at checkout')} <CheckIcon />
                   </p>
                 )}
                 {reward && (
                   <p className="atc-reward" data-reward>
-                    Your {money(SMS_REWARD.amount)} off is applied <CheckIcon />
+                    {t('offer.reward', 'Your {amount} off is applied', { amount: money(SMS_REWARD.amount) })} <CheckIcon />
                   </p>
                 )}
                 <ul className="atc-value">
                   {[
-                    ['Fit', 'Assurance'],
-                    ['2-day shipping', 'both ways'],
-                    ['Unlimited', 'impression retakes']
+                    [t('atc.fit1', 'Fit'), t('atc.fit2', 'Assurance')],
+                    [t('atc.ship1', '2-day shipping'), t('atc.ship2', 'both ways')],
+                    [t('atc.retake1', 'Unlimited'), t('atc.retake2', 'impression retakes')]
                   ].map(([a, b]) => (
                     <li key={a + b}>
                       <YesMark strong />
@@ -1197,15 +1243,15 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
               </div>
 
               <div className="or-divider atc-or" aria-hidden="true">
-                <span>OR</span>
+                <span>{t('offer.or', 'OR')}</span>
               </div>
 
               <a className="affirm-btn" href={active.url} onClick={buy} data-affirm>
-                <span>Pay over time with</span>
+                <span>{t('affirm.pay', 'Pay over time with')}</span>
                 <AffirmMark />
               </a>
               <div className="affirm-panel">
-                <p>Monthly payments at checkout, subject to eligibility.</p>
+                <p>{t('affirm.panel', 'Monthly payments at checkout, subject to eligibility.')}</p>
               </div>
 
 
@@ -1217,33 +1263,33 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
 
       {(
         <div className="cr-below">
-              <figure className="ba" aria-label="Before and after a Flex Partial">
-                <h2 className="ba-title"><span className="ba-pill">No more avoiding your favorite foods.</span></h2>
+              <figure className="ba" aria-label={t('ba.aria', 'Before and after a Flex Partial')}>
+                <h2 className="ba-title"><span className="ba-pill">{t('ba.pill', 'No more avoiding your favorite foods.')}</span></h2>
                 <div className="ba-pair">
                   <div className="ba-side">
-                    <img src="/images/offer/ba-before.webp" alt="Lower teeth before a Flex Partial, with a gap on one side" width="820" height="680" loading="lazy" />
-                    <span className="ba-tag">Before</span>
+                    <img src="/images/offer/ba-before.webp" alt={t('ba.beforeAlt', 'Lower teeth before a Flex Partial, with a gap on one side')} width="820" height="680" loading="lazy" />
+                    <span className="ba-tag">{t('ba.before', 'Before')}</span>
                   </div>
                   <div className="ba-side">
-                    <img src="/images/offer/ba-after.webp" alt="The same lower teeth with a Flex Partial filling the gap" width="820" height="680" loading="lazy" />
-                    <span className="ba-tag ba-tag--after">After</span>
+                    <img src="/images/offer/ba-after.webp" alt={t('ba.afterAlt', 'The same lower teeth with a Flex Partial filling the gap')} width="820" height="680" loading="lazy" />
+                    <span className="ba-tag ba-tag--after">{t('ba.after', 'After')}</span>
                   </div>
                 </div>
                 <figcaption className="ba-proof">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8.2-7 9.5C8 19.2 5 15.4 5 11V6z" /><path d="M9 12l2 2 4-4" /></svg>
-                  Real Klyros patient
+                  {t('ba.real', 'Real Klyros patient')}
                 </figcaption>
               </figure>
 
-              <section className="tl" aria-label="What happens after you order">
-                <h2 className="tl-title">What happens after you order</h2>
+              <section className="tl" aria-label={t('tl.title', 'What happens after you order')}>
+                <h2 className="tl-title">{t('tl.title', 'What happens after you order')}</h2>
                 <ol className="tl-list">
                   {ORDER_STEPS.map(([title, body, photo], i) => (
                     <li key={title} className="tl-step">
                       <span className="tl-dot">{i + 1}</span>
                       <div className="tl-card">
-                        <h3>{title}</h3>
-                        <p className="tl-body">{body}</p>
+                        <h3>{t(`order.${i}.title`, title)}</h3>
+                        <p className="tl-body">{t(`order.${i}.body`, body)}</p>
                         <StepPhoto src={photo} />
                       </div>
                     </li>
@@ -1251,35 +1297,35 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                 </ol>
                 <div className="tl-kitrow">
                   <figure className="tl-kit">
-                    <img src="/images/offer/kit.webp" alt="The Klyros impression kit: pouch, guide card, app steps, impression trays and a phone photo of an impression" width="1400" height="749" loading="lazy" />
+                    <img src="/images/offer/kit.webp" alt={t('tl.kitAlt', 'The Klyros impression kit: pouch, guide card, app steps, impression trays and a phone photo of an impression')} width="1400" height="749" loading="lazy" />
                   </figure>
                   <div className="tl-cta-col">
                   <p className="tl-step1">
-                    <span className="tl-step1-pill">Step 1</span> Take your impressions with our step-by-step guide. <span className="tl-step1-hl">Unlimited impression attempts</span>, at no extra cost.
+                    <span className="tl-step1-pill">{t('gate.step1', 'Step 1')}</span> {t('tl.step1a', 'Take your impressions with our step-by-step guide.')} <span className="tl-step1-hl">{t('tl.step1b', 'Unlimited impression attempts')}</span>{t('tl.step1c', ', at no extra cost.')}
                   </p>
                   <a className="tl-cta" href={active.url} onClick={buy} data-checkout-steps>
-                    <span className="tl-cta-btn">Start with step 1</span>
-                    <span className="tl-cta-sub cta-price"><b>{active.name}</b> · {priceText} · 2-day shipping on us &amp; live support every step of the way.</span>
+                    <span className="tl-cta-btn">{t('tl.btn', 'Start with step 1')}</span>
+                    <span className="tl-cta-sub cta-price"><b>{active.name}</b> · {priceText} · {t('tl.sub', '2-day shipping on us & live support every step of the way.')}</span>
                   </a>
                   </div>
                 </div>
               </section>
 
-              <section className="faq cr-faq cr-faq--below" aria-label="Questions">
-                <h2 className="faq-title">Still have questions?</h2>
+              <section className="faq cr-faq cr-faq--below" aria-label={t('faq.aria', 'Questions')}>
+                <h2 className="faq-title">{t('faq.title', 'Still have questions?')}</h2>
                 {QUIZ_FAQ.map(([title, body], i) => (
                   <details key={title} className="faq-row">
                     <summary>
-                      <span>{title}</span>
+                      <span>{t(`faq.${i}.q`, title)}</span>
                       <span className="faq-plus" aria-hidden="true">+</span>
                     </summary>
                     <p>
-                      {body}
+                      {t(`faq.${i}.a`, body, { one: money(PRICING.flexOneTooth), flex: money(PRICING.flexPrice), both: money(PRICING.flexBoth) })}
                       {i === QUIZ_FAQ.length - 1 && (
                         <>
                           {' '}
                           <a href={LINKS.refund} target="_blank" rel="noopener" className="cr-policy">
-                            Refund policy
+                            {t('help.refund', 'Refund policy')}
                           </a>
                         </>
                       )}
@@ -1349,53 +1395,53 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
       {(
         <>
           <div className="cr-promise cr-promise--end">
-            <p className="cr-promise-title">Nothing is made until a dentist says yes.</p>
-            <p>{DENTIST_LINE}</p>
+            <p className="cr-promise-title">{t('promise.title', 'Nothing is made until a dentist says yes.')}</p>
+            <p>{t('promise.line', DENTIST_LINE)}</p>
             <a href={LINKS.refund} target="_blank" rel="noopener" className="cr-policy">
-              Read our refund policy
+              {t('promise.refund', 'Read our refund policy')}
             </a>
           </div>
           <FitAssurance />
           <a className="final-cta" href={active.url} onClick={buy} data-checkout-end>
             <span className="final-cta-text">
-              <strong>Your fit is covered.</strong>
-              <em>Next, we send your impression kit.</em>
+              <strong>{t('final.strong', 'Your fit is covered.')}</strong>
+              <em>{t('final.em', 'Next, we send your impression kit.')}</em>
               <span>{active.name} · {priceText}</span>
             </span>
-            <span className="final-cta-btn">Send my kit</span>
+            <span className="final-cta-btn">{t('final.btn', 'Send my kit')}</span>
           </a>
         </>
       )}
 
-      <section className="help" aria-label="Contact Klyros">
-        <h2 className="help-title">Still have a question?</h2>
-        <p className="help-sub">Ask a real person on our team. We're happy to help before you order.</p>
+      <section className="help" aria-label={t('help.aria', 'Contact Klyros')}>
+        <h2 className="help-title">{t('help.title', 'Still have a question?')}</h2>
+        <p className="help-sub">{t('help.sub', "Ask a real person on our team. We're happy to help before you order.")}</p>
         <div className="help-tiles">
           <a className="help-tile" href={LINKS.sms}>
             <span className="help-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z" /></svg>
             </span>
-            <span className="help-text"><strong>Text us</strong><span>{LINKS.phone}</span></span>
+            <span className="help-text"><strong>{t('help.text', 'Text us')}</strong><span>{LINKS.phone}</span></span>
           </a>
           <a className="help-tile" href={`mailto:${LINKS.email}`}>
             <span className="help-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
             </span>
-            <span className="help-text"><strong>Email us</strong><span>{LINKS.email}</span></span>
+            <span className="help-text"><strong>{t('help.email', 'Email us')}</strong><span>{LINKS.email}</span></span>
           </a>
           <a className="help-tile" href={LINKS.contact} target="_blank" rel="noopener">
             <span className="help-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v12H8l-4 4z" /><path d="M8 9h8M8 12h5" /></svg>
             </span>
-            <span className="help-text"><strong>Send a message</strong><span>Use our contact form</span></span>
+            <span className="help-text"><strong>{t('help.msg', 'Send a message')}</strong><span>{t('help.form', 'Use our contact form')}</span></span>
           </a>
         </div>
-        <nav className="help-links" aria-label="Helpful links">
-          {HELP_LINKS.map(([label, href]) => (
-            <a key={label} href={href} target="_blank" rel="noopener">{label}</a>
+        <nav className="help-links" aria-label={t('help.links', 'Helpful links')}>
+          {HELP_LINKS.map(([key, label, href]) => (
+            <a key={key} href={href} target="_blank" rel="noopener">{t(key, label)}</a>
           ))}
         </nav>
-        <a className="help-logo" href={LINKS.home} aria-label="Klyros home">
+        <a className="help-logo" href={LINKS.home} aria-label={t('hdr.home', 'Klyros home')}>
           <img src="/images/klyros-logo.png" alt="Klyros" />
         </a>
       </section>

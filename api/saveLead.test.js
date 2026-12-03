@@ -10,14 +10,15 @@ test('the gate has no error copy and keeps Continue off until the email is valid
   assert.equal(source.includes('role="alert"'), false);
   assert.equal(source.includes('setError'), false);
   assert.equal(source.includes('disabled={!emailReady || submitting}'), true);
-  assert.equal(source.includes("submitting ? 'Sending…' : 'Continue'"), true);
+  assert.equal(source.includes("submitting ? t('gate.sending', 'Sending…') : t('gate.continue', 'Continue')"), true);
   assert.equal(source.includes('First name'), false);
   assert.equal(source.includes('beforecomp'), false);
   assert.equal(source.includes('aftercomp'), false);
   assert.equal(source.includes('PLACEHOLDER'), false);
   assert.equal(source.toLowerCase().includes('impression kit'), false);
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.equal(app.includes('stepLabel={onGate ? undefined : `Step ${stepNum} of ${TOTAL_STEPS}`}'), true);
+  assert.equal(app.includes('stepNum={onGate ? undefined : stepNum}'), true);
+  assert.equal(app.includes('totalSteps={TOTAL_STEPS}'), true);
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
   assert.equal(css.includes('#93b4f5'), false);
   assert.match(css, /\.email-gate-submit:disabled\s*\{[^}]*background:\s*#2563eb/);

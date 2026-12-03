@@ -12,6 +12,7 @@ export function toPendingLead(lead) {
     smsConsent: resolveSmsConsent(lead?.smsConsent, phone)
   };
   if (phone) record.phone = phone;
+  if (lead?.lang === 'es') record.lang = 'es';
   return record;
 }
 

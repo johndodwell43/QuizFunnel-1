@@ -20,7 +20,7 @@ function readUtm(name) {
 
 // Same-origin save. api/quiz-lead.js forwards email, optional phone,
 // and the consent checkbox states. Quiz answers stay in the browser.
-export async function persistQuizLead({ email, phone, emailMarketingConsent, smsConsent }) {
+export async function persistQuizLead({ email, phone, emailMarketingConsent, smsConsent, lang }) {
   const trimmedEmail = String(email || '').trim();
   const normalizedPhone = phoneForLead(phone);
   if (!isValidEmail(trimmedEmail)) throw new Error('invalid-lead');
@@ -35,6 +35,8 @@ export async function persistQuizLead({ email, phone, emailMarketingConsent, sms
       phone: normalizedPhone,
       emailMarketingConsent: emailConsent,
       smsConsent: textConsent,
+      // Spanish leads are tagged so Klaviyo and Shopify can tell them apart. English sends nothing extra.
+      ...(lang === 'es' ? { lang: 'es' } : {}),
       utm_source: readUtm('utm_source'),
       utm_campaign: readUtm('utm_campaign'),
       utm_content: readUtm('utm_content')
@@ -46,6 +48,7 @@ export async function persistQuizLead({ email, phone, emailMarketingConsent, sms
     email: trimmedEmail,
     phone: normalizedPhone,
     emailMarketingConsent: emailConsent,
-    smsConsent: textConsent
+    smsConsent: textConsent,
+    ...(lang === 'es' ? { lang: 'es' } : {})
   };
 }

@@ -5,7 +5,7 @@ export { archFromAnswer };
 // One tooth on one arch has its own, lower price (its own Shopify variant). 2-6 teeth share one price.
 export const isOneTooth = (teeth) => String(teeth ?? '').trim() === '1';
 
-function choice(sku, arch, teeth) {
+function choice(sku, arch, teeth, lang = 'en') {
   const one = arch !== 'both' && isOneTooth(teeth);
   const price = arch === 'both'
     ? (sku === 'flex' ? PRICING.flexBoth : PRICING.precisionBoth)
@@ -15,23 +15,24 @@ function choice(sku, arch, teeth) {
   const variantId = CART_VARIANTS[sku][one ? `${arch}1` : arch];
   return {
     sku,
-    name: sku === 'flex' ? 'Flex Partial' : 'Precision Partial Pro',
+    name: (sku === 'flex' ? 'Flex Partial' : 'Precision Partial Pro') + (lang === 'es' ? '\u2122' : ''),
     price,
     oneTooth: one,
     variantId,
-    url: cartUrl(variantId)
+    url: cartUrl(variantId, {}, lang)
   };
 }
 
 // Q1 arch picks the variant; on one arch, Q2 = 1 tooth picks the 1-tooth variant.
 // Flex is the primary match. Precision is the same arch, shown second.
-export function offerForAnswers(answers = {}) {
+// opts.lang = 'es' puts the ™ on product names and opens Shopify checkout in Spanish.
+export function offerForAnswers(answers = {}, opts = {}) {
   const arch = archFromAnswer(answers.arch);
   return {
     arch,
     selected: 'flex',
-    flex: choice('flex', arch, answers.teeth),
-    precision: choice('precision', arch, answers.teeth)
+    flex: choice('flex', arch, answers.teeth, opts.lang),
+    precision: choice('precision', arch, answers.teeth, opts.lang)
   };
 }
 

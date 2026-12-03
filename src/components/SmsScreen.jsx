@@ -6,6 +6,7 @@ import { scheduleLeadRetry } from '../lib/pendingLead.js';
 import { markRewardEarned, textRewardOffered } from '../lib/reward.js';
 import { trackSmsOptIn, trackSmsScreenViewed } from '../lib/track.js';
 import { burstConfetti, clearConfetti } from '../lib/confetti.js';
+import { useLang } from '../i18n/index.jsx';
 
 // Shown after the last question, right before the result.
 // Visitors from our own tagged links get $50 off for texts; everyone else is offered case updates.
@@ -19,6 +20,7 @@ const UPDATES = [
 ];
 
 export default function SmsScreen({ lead, onDone, inPersonFirst = false }) {
+  const { t } = useLang();
   const phoneId = useId();
   const [phone, setPhone] = useState('');
   const [sending, setSending] = useState(false);
@@ -55,39 +57,39 @@ export default function SmsScreen({ lead, onDone, inPersonFirst = false }) {
       <div className="sms-card">
         <h1 className="sms-title">
           {inPersonFirst ? (
-            'Your answers are in.'
+            t('sms.answersIn', 'Your answers are in.')
           ) : (
             <>
-              <span className="sms-great">Great news!</span> You're eligible for an official <span className="sms-brand">Klyros</span> case review.
+              <span className="sms-great">{t('sms.great', 'Great news!')}</span> {t('sms.eligible1', "You're eligible for an official")} <span className="sms-brand">Klyros</span> {t('sms.eligible2', 'case review.')}
             </>
           )}
         </h1>
         <p className="sms-kicker">
           {reward ? (
             <>
-              Take <span className="sms-off">{off} off</span> your partial.
+              {t('sms.take', 'Take')} <span className="sms-off">{t('sms.off', '{off} off', { off })}</span> {t('sms.yourPartial', 'your partial.')}
             </>
           ) : (
-            'Know where your case is, every step.'
+            t('sms.know', 'Know where your case is, every step.')
           )}
         </p>
         <p className="sms-sub">
           {reward
-            ? `Add your number and ${off} comes off at checkout. We'll text you:`
-            : "Add your number and we'll text you:"}
+            ? t('sms.subReward', "Add your number and {off} comes off at checkout. We'll text you:", { off })
+            : t('sms.sub', "Add your number and we'll text you:")}
         </p>
         <ul className="sms-list">
-          {UPDATES.map((line) => (
+          {UPDATES.map((line, i) => (
             <li key={line}>
               <span className="sms-check" aria-hidden="true">✓</span>
-              {line}
+              {t(`sms.update${i + 1}`, line)}
             </li>
           ))}
         </ul>
 
         <form onSubmit={submit} noValidate>
           <label htmlFor={phoneId} className="sr-only">
-            Phone
+            {t('sms.phone', 'Phone')}
           </label>
           <div className="sms-phone">
             <span className="sms-flag" aria-hidden="true">
@@ -106,12 +108,12 @@ export default function SmsScreen({ lead, onDone, inPersonFirst = false }) {
             />
           </div>
           <button type="submit" className="email-gate-submit sms-submit" disabled={!ready || sending}>
-            {sending ? 'Saving…' : reward ? `Apply my ${off} off` : 'Yes, text me updates'}
+            {sending ? t('sms.saving', 'Saving…') : reward ? t('sms.apply', 'Apply my {off} off', { off }) : t('sms.yes', 'Yes, text me updates')}
           </button>
           <button type="button" className="sms-skip" onClick={() => onDone(null)}>
-            No thanks, show my case results
+            {t('sms.skip', 'No thanks, show my case results')}
           </button>
-          <p className="sms-terms">{SMS_TERMS}</p>
+          <p className="sms-terms">{t('sms.terms', SMS_TERMS)}</p>
         </form>
       </div>
     </main>
