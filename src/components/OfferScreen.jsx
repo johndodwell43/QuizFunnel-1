@@ -1005,7 +1005,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                 </button>
               )}
               <span className="yp-feel">
-                {t('offer.lead', 'This price includes your U.S. licensed dentist\'s review, your partial custom made by a U.S. dental lab, prepaid 2-day shipping and tracking both ways, and fit adjustments with Fit Assurance.')}
+                {t('offer.lead', 'This price includes your U.S. licensed dentist\'s review, your partial custom made by a U.S. dental lab, prepaid 2-day shipping with tracking both ways, and fit adjustments with Fit Assurance.')}
               </span>
             </div>
           )}
