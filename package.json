@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && node scripts/lang-pages.mjs",
     "preview": "vite preview",
-    "test": "node --test api/saveLead.test.js api/quiz-lead.test.js src/lib/pendingLead.test.js src/lib/offerMatch.test.js src/lib/offerCopy.test.js src/lib/reward.test.js src/lib/savedCase.test.js src/i18n/i18n.test.js"
+    "test": "eslint src api scripts && node --test api/saveLead.test.js api/quiz-lead.test.js src/lib/pendingLead.test.js src/lib/offerMatch.test.js src/lib/offerCopy.test.js src/lib/reward.test.js src/lib/savedCase.test.js src/i18n/i18n.test.js",
+    "lint": "eslint src api scripts"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
@@ -16,7 +17,11 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@vercel/routing-utils": "^6.6.1",
     "@vitejs/plugin-react": "^4.3.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^17.15.0",
     "vite": "^5.4.0"
   }
 }

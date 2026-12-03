@@ -57,14 +57,14 @@ export default function Header({ showBack, onBack, stepNum, totalSteps, gate = f
           <img src="/images/klyros-logo.png" alt="Klyros" style={{ height: offer ? 38 : 30, width: 'auto', display: 'block' }} />
         </a>
         {!gate && !plain && (
-          <div style={{ fontSize: 18, color: muted, lineHeight: 1.3 }}>
+          <div className="hdr-title" style={{ fontSize: 18, color: muted, lineHeight: 1.3 }}>
             {t('hdr.title', 'Find Your Fit')}{stepLabel ? ` · ${stepLabel}` : ''}
           </div>
         )}
       </div>
 
       {showExit ? (
-      <a aria-label={t('hdr.exit', 'Exit quiz')} href={LINKS.home} style={{ ...chromeButton, background: chip, color: ink, textDecoration: 'none' }}>
+      <a aria-label={offer ? t('hdr.exitPlain', 'Exit quiz') : t('hdr.exit', 'Exit quiz')} href={LINKS.home} style={{ ...chromeButton, background: chip, color: ink, textDecoration: 'none' }}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
           <path d="M18 6L6 18" />
           <path d="M6 6l12 12" />

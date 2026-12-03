@@ -103,7 +103,7 @@ function compareRows(t, show) {
     [t('cmp.material', 'Material'), 'DuraFlex', 'Valplast'],
     [t('cmp.handmade', 'Handmade'), t('cmp.handmade.pro', 'Start to finish'), t('cmp.handmade.flex', 'Finished by hand')],
     [t('cmp.build', 'Build process'), t('cmp.build.pro', 'More thorough'), t('cmp.build.flex', 'Standard')],
-    [t('cmp.life', 'Longer lifespan'), '✓', '—'],
+    ...(show.lifespan ? [[t('cmp.life', 'Longer lifespan'), '✓', '—']] : []),
     ...(show.warranty ? [[t('cmp.warranty', 'Warranty'), t('cmp.warranty.pro', '1 year'), '—']] : [])
   ];
 }
@@ -118,14 +118,20 @@ function sharedRows(t) {
   ];
 }
 
-const YesMark = ({ strong }) => (
-  <span className={strong ? 'yes-mark is-strong' : 'yes-mark'} role="img" aria-label="Yes">
+const YesMark = ({ strong }) => {
+  const { t } = useLang();
+  return (
+  <span className={strong ? 'yes-mark is-strong' : 'yes-mark'} role="img" aria-label={t('mark.yes', 'Yes')}>
     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   </span>
-);
-const NoMark = () => <span className="no-mark" role="img" aria-label="No" />;
+  );
+};
+const NoMark = () => {
+  const { t } = useLang();
+  return <span className="no-mark" role="img" aria-label={t('mark.no', 'No')} />;
+};
 const cellValue = (v, strong) => (v === '✓' ? <YesMark strong={strong} /> : v === '—' ? <NoMark /> : v);
 
 // Low end of the typical U.S. dental office fee range for a partial denture (ADA fee survey data via
@@ -665,11 +671,13 @@ function FitAssurance() {
       <p className="fitassure-kicker">{t('fit.kicker', "You're probably wondering…")}</p>
       <h2 className="fitassure-title">{t('fit.title', "What if it doesn't fit?")}</h2>
       <p className="fitassure-lead">{t('fit.lead', "It's covered. Every Klyros partial comes with Fit Assurance, at no extra charge.")}</p>
-      {show.fitBody && (
+      {show.fitBody ? (
         <p className="fitassure-body">
           A good fit is the whole point. If yours needs work, we adjust it. If it still isn't right, we remake it once. It's part of
           your order, not an add-on.
         </p>
+      ) : (
+        <p className="fitassure-body">{t('fit.approved', '')}</p>
       )}
       <a href={LINKS.refund} target="_blank" rel="noopener" className="fitassure-link">
         {t('fit.link', 'Read the Fit Assurance details')}
@@ -1124,23 +1132,17 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                     <span className="plan-title">{t('plan.one', 'Just one arch for now')}</span>
                     <span className="plan-price">{money(startPrice)}</span>
                   </span>
+                  {show.secondArch && (
                   <span className="plan-detail" data-second-arch>
-                    {show.savingsNote ? (
-                      <>
-                        If you're satisfied, we'll take {money(secondArchOff)} off your second arch:
-                        <span className="second-price">
-                          <s>{money(oneArchPrice)}</s> <strong>{money(secondArchPrice)}</strong>
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        {t('plan.second', 'If you are satisfied, your second arch is {price}:', { price: money(secondArchPrice) })}
-                      </>
-                    )}
+                    If you're satisfied, we'll take {money(secondArchOff)} off your second arch:
+                    <span className="second-price">
+                      <s>{money(oneArchPrice)}</s> <strong>{money(secondArchPrice)}</strong>
+                    </span>
                     <span className="second-when">
-                      {t('plan.when', 'Order within 60 days after your first case is finished.')}
+                      Order within 60 days after your first case is finished.
                     </span>
                   </span>
+                  )}
                 </button>
                 {arch !== 'both' && (
                   <div className="pick-row pick-row-2" role="group" aria-label={t('plan.first', 'Which arch first')}>
@@ -1344,6 +1346,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
         </div>
       )}
 
+      {show.placeholderDetails && (
       <div className="offer-details" ref={detailsRef} hidden={!details}>
         <div className="offer-gallery">
           <div className="offer-hero">
@@ -1393,6 +1396,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
           </ol>
         </section>
       </div>
+      )}
 
 
       {(
@@ -1420,12 +1424,14 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
         <h2 className="help-title">{t('help.title', 'Still have a question?')}</h2>
         <p className="help-sub">{t('help.sub', "Ask a real person on our team. We're happy to help before you order.")}</p>
         <div className="help-tiles">
+          {show.textSupport && (
           <a className="help-tile" href={LINKS.sms}>
             <span className="help-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z" /></svg>
             </span>
             <span className="help-text"><strong>{t('help.text', 'Text us')}</strong><span>{LINKS.phone}</span></span>
           </a>
+          )}
           <a className="help-tile" href={`mailto:${LINKS.email}`}>
             <span className="help-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>

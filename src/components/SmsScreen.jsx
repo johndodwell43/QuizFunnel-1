@@ -20,11 +20,11 @@ const UPDATES = [
 ];
 
 export default function SmsScreen({ lead, onDone, inPersonFirst = false }) {
-  const { t } = useLang();
+  const { t, show } = useLang();
   const phoneId = useId();
   const [phone, setPhone] = useState('');
   const [sending, setSending] = useState(false);
-  const reward = textRewardOffered();
+  const reward = show.textReward && textRewardOffered();
   const ready = phoneForLead(phone) !== '';
   const off = money(SMS_REWARD.amount);
 
