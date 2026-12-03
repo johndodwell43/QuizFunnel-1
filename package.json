@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/lang-pages.mjs",
     "preview": "vite preview",
-    "test": "eslint src api scripts && node --test api/saveLead.test.js api/quiz-lead.test.js src/lib/pendingLead.test.js src/lib/offerMatch.test.js src/lib/offerCopy.test.js src/lib/reward.test.js src/lib/savedCase.test.js src/i18n/i18n.test.js",
+    "test": "eslint src api scripts && node --test api/saveLead.test.js api/quiz-lead.test.js src/lib/pendingLead.test.js src/lib/offerMatch.test.js src/lib/offerCopy.test.js src/lib/reward.test.js src/lib/savedCase.test.js src/lib/entrySource.test.js src/i18n/i18n.test.js",
     "lint": "eslint src api scripts"
   },
   "dependencies": {
