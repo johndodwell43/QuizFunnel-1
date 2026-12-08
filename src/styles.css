@@ -1920,6 +1920,7 @@ body, button, input { font-family: 'Plus Jakarta Sans Variable', 'Inter', -apple
 .cp-dots { display: inline-flex; gap: 8px; }
 .cp-dots i { width: 28px; height: 6px; border-radius: 999px; background: #dbe6f6; }
 .cp-dots i.on { background: #2563eb; }
+.cp-sub { margin: -8px auto 18px; max-width: 34ch; font-size: 16px; line-height: 1.45; color: #3b4558; text-align: center; }
 .cp-title { margin: 6px 0 18px; font-size: 28px; line-height: 1.12; font-weight: 800; color: #0a1628; text-align: center; }
 .cp-opt { font: inherit; cursor: pointer; border: 2.5px solid #d3e4fb; background: #ffffff; color: #2563eb; border-radius: 20px; transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease; }
 .cp-opt:hover { border-color: #2563eb; }
@@ -1927,9 +1928,16 @@ body, button, input { font-family: 'Plus Jakarta Sans Variable', 'Inter', -apple
 .cp-opt.is-on { background: #2563eb; border-color: #2563eb; color: #ffffff; }
 .cp-opt:focus-visible, .cp-back:focus-visible, .cp-x:focus-visible { outline: 3px solid #0a1628; outline-offset: 3px; }
 .cp-arch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.cp-arch .cp-opt { min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px 14px; font-size: 21px; font-weight: 800; }
-.cp-opt.is-on .cp-glyph { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.9)); }
-.cp-glyph { width: 100%; max-width: 128px; height: auto; aspect-ratio: 4 / 3; object-fit: contain; pointer-events: none; }
+.cp-arch .cp-opt { min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px 6px 14px; font-size: 17px; line-height: 1.15; font-weight: 800; }
+.cp-opt.is-on .cp-glyph { filter: none; }
+.cp-glyph { width: 100%; max-width: 150px; height: auto; aspect-ratio: 108 / 66; pointer-events: none; color: #2563eb; }
+.cp-opt.is-on .cp-glyph { color: #ffffff; }
+/* the dashed gap shows until the card is picked; then the new tooth pops into place */
+.cp-glyph .cp-fill { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.cp-opt.is-on .cp-glyph .cp-gap { opacity: 0; }
+.cp-opt.is-on .cp-glyph .cp-fill { opacity: 1; animation: cp-pop 0.32s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes cp-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cp-opt.is-on .cp-glyph .cp-fill { animation: none; } }
 .cp-count { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .cp-count .cp-opt { min-height: 88px; font-size: 34px; font-weight: 800; }
 .cp-match { display: flex; flex-direction: column; align-items: center; padding: 26px 0 8px; text-align: center; }

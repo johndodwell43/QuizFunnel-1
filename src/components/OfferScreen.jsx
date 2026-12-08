@@ -284,7 +284,7 @@ function TeethPickers({ arch, teeth, setTeeth, label }) {
 // then the card behind it shows their arch, tooth count and price. Big buttons, almost no words.
 function CasePopup({ onDone, onClose }) {
   const { t } = useLang();
-  const POP_ARCHES = [['upper', t('pick.top', 'Top')], ['lower', t('pick.bottom', 'Bottom')], ['both', t('pick.both', 'Both')]];
+  const POP_ARCHES = [['upper', t('pop.top', 'Top')], ['lower', t('pop.bottom', 'Bottom')], ['both', t('pop.both', 'Top and bottom')]];
   const boxRef = useRef(null);
   const [step, setStep] = useState(0); // 0 = where, 1 = how many (top or only arch), 2 = how many bottom (Both), 3 = matching
   const [where, setWhere] = useState(null);
@@ -327,7 +327,7 @@ function CasePopup({ onDone, onClose }) {
   const pickWhere = (a, e) => {
     kbd.current = !!e && e.detail === 0;
     setWhere(a);
-    setTimeout(() => setStep(1), 160);
+    setTimeout(() => setStep(1), 420); // long enough to see the new tooth pop into the gap
   };
   const pickCount = (n, e) => {
     kbd.current = !!e && e.detail === 0;
@@ -343,9 +343,9 @@ function CasePopup({ onDone, onClose }) {
     setTimeout(() => finish(where, c), 160);
   };
   const countFor = step === 2 ? 'lower' : where === 'both' ? 'upper' : where;
-  const title = step === 0 ? t('pick.where', 'Where are your missing teeth?')
-    : where === 'both' ? (step === 1 ? t('pop.topCount', 'How many on top?') : t('pop.bottomCount', 'How many on the bottom?'))
-    : t('pop.count', 'How many teeth?');
+  const title = step === 0 ? t('pop.where', 'Where are you missing teeth?')
+    : where === 'both' ? (step === 1 ? t('pop.topCount', 'How many are missing on top?') : t('pop.bottomCount', 'How many are missing on the bottom?'))
+    : t('pop.count', 'How many teeth are missing?');
   const word = (a) => archWord(t, a);
   const summary = where === 'both'
     ? `${word('upper')} ${count.upper} · ${word('lower')} ${count.lower}`
@@ -381,6 +381,7 @@ function CasePopup({ onDone, onClose }) {
         {step === 0 && (
           <>
             <h2 id="case-pop-title" className="cp-title">{title}</h2>
+            <p className="cp-sub">{t('pop.whereSub', 'Every partial is made for your exact gap, front or back. Pick top, bottom, or both.')}</p>
             <div className="cp-arch" role="group" aria-label={t('pick.where', 'Where are your missing teeth?')}>
               {POP_ARCHES.map(([value, label]) => (
                 <button key={value} type="button" className={'cp-opt' + (where === value ? ' is-on' : '')} aria-pressed={where === value} onClick={(e) => pickWhere(value, e)}>
@@ -395,6 +396,7 @@ function CasePopup({ onDone, onClose }) {
         {(step === 1 || step === 2) && (
           <>
             <h2 id="case-pop-title" className="cp-title">{title}</h2>
+            <p className="cp-sub">{t('pop.countSub', 'Count them all, front and back.')}</p>
             <div className="cp-count" role="group" aria-label={title}>
               {TEETH.map((n) => (
                 <button key={n} type="button" className={'cp-opt' + (count[countFor] === n ? ' is-on' : '')} aria-pressed={count[countFor] === n} onClick={(e) => pickCount(n, e)}>
@@ -417,10 +419,60 @@ function CasePopup({ onDone, onClose }) {
   );
 }
 
-// Real partial photo for each choice: teeth hanging down (top), teeth up (bottom), or both meeting.
+// A smiling mouth for each choice, with a dashed outline where a tooth is missing (toward the side, so it
+// doesn't read as front teeth only): top row, bottom row, or both. When picked, a new tooth fills the gap (that's the partial). Drawn in SVG: sharp and instant.
+const UPPER_W = [11, 13, 15, 15, 13, 11];
+const LOWER_W = [12, 13.5, 13.5, 12];
+function rowTeeth(widths, place) {
+  const gap = 1.4;
+  let x = 60 - (widths.reduce((a, w) => a + w, 0) + gap * (widths.length - 1)) / 2;
+  return widths.map((w) => { const t = place(x, w); x += w + gap; return t; });
+}
+const UPPER = rowTeeth(UPPER_W, (x, w) => {
+  const u = (x + w / 2 - 14) / 92;
+  const h = 7 + w * 0.62;
+  return { x, w, h, top: 29 + 14 * u * (1 - u) * 0.55 };
+});
+const LOWER = rowTeeth(LOWER_W, (x, w) => {
+  const h = 5 + w * 0.55;
+  return { x, w, h, top: 70 - Math.pow((x + w / 2 - 60) / 30, 2) * 7 - h };
+});
+function toothD(t, upper) {
+  const r = Math.min(4.5, t.w / 2.4);
+  return upper
+    ? `M${t.x} ${t.top} h${t.w} v${t.h - r} q0 ${r} ${-r} ${r} h${-(t.w - 2 * r)} q${-r} 0 ${-r} ${-r} Z`
+    : `M${t.x} ${t.top + t.h} h${t.w} v${-(t.h - r)} q0 ${-r} ${-r} ${-r} h${-(t.w - 2 * r)} q${-r} 0 ${-r} ${r} Z`;
+}
+const MOUTH = 'M14 40 Q30 24 60 28 Q90 24 106 40 Q90 72 60 72 Q30 72 14 40 Z';
 function ArchGlyph({ arch }) {
-  const src = { upper: '/images/partials/pop-top.webp', lower: '/images/partials/pop-bottom.webp', both: '/images/partials/pop-both.webp' }[arch];
-  return <img className="cp-glyph" src={src} alt="" width="320" height="240" />;
+  const id = 'g-' + arch;
+  const tooth = (t, upper, missing, k) => {
+    const d = toothD(t, upper);
+    if (!missing) return <path key={k} d={d} fill={`url(#${id}-w)`} stroke="#d9cfc4" strokeWidth="0.8" />;
+    return (
+      <g key={k}>
+        <path className="cp-gap" d={d} fill="none" stroke="currentColor" strokeWidth="1.7" strokeDasharray="2.6 2" />
+        <path className="cp-fill" d={d} fill={`url(#${id}-p)`} stroke="#ffffff" strokeWidth="1.4" />
+      </g>
+    );
+  };
+  return (
+    <svg className="cp-glyph" viewBox="6 16 108 66" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={`${id}-w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#eef1f5" /></linearGradient>
+        <linearGradient id={`${id}-p`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dbeafe" /></linearGradient>
+        <clipPath id={`${id}-m`}><path d={MOUTH} /></clipPath>
+      </defs>
+      <path d="M8 40 Q26 16 60 22 Q94 16 112 40 Q94 80 60 80 Q26 80 8 40 Z" fill="#e8848f" />
+      <path d={MOUTH} fill="#4a1d2a" />
+      <g clipPath={`url(#${id}-m)`}>
+        <path d="M10 20 L110 20 L110 33 Q60 42 10 33 Z" fill="#f2a0ab" />
+        <path d="M20 74 L100 74 L100 60 Q60 76 20 60 Z" fill="#f2a0ab" />
+        {UPPER.map((t, i) => tooth(t, true, arch !== 'lower' && i === 4, 'u' + i))}
+        {LOWER.map((t, i) => tooth(t, false, arch !== 'upper' && i === 0, 'l' + i))}
+      </g>
+    </svg>
+  );
 }
 
 // Quiz result hero: big blue card, the partial(s) for their answers, short callouts on top.
