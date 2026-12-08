@@ -1,11 +1,11 @@
 // <html lang>, page title, description and canonical for each language. Runs before React renders.
 export const META = {
   en: {
-    title: 'Klyros — Find Your Fit',
+    title: 'Klyros — Smile again',
     description: 'Find your fit. Custom partials reviewed by a licensed dentist and made in a U.S. lab.'
   },
   es: {
-    title: 'Klyros — Su nueva sonrisa',
+    title: 'Klyros — Vuelva a sonreír',
     description:
       'Prótesis parciales a su medida, revisadas por un dentista con licencia y hechas en un laboratorio de EE. UU.'
   }
