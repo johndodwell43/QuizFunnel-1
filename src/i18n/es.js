@@ -150,7 +150,7 @@ export const ES = {
   "ba.pill": "Antes y después con Flex Partial™",
   "ba.beforeAlt": "Dientes de abajo antes de una Flex Partial™, con un espacio de un lado",
   "ba.afterAlt": "Los mismos dientes de abajo con una Flex Partial™ llenando el espacio",
-  "ba.real": "Paciente real de Klyros",
+  "ba.real": "Paciente real de {logo}",
   "why.aria": "Lo que recibe con Klyros",
   "why.title1": "Todo lo que se incluye con su",
   "why.cta": "Cuando lleguen sus moldes, un técnico profesional del laboratorio empieza su prótesis parcial.",
