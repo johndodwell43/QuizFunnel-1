@@ -3,11 +3,11 @@
 const SITE = 'https://quiz.klyrosdental.com';
 
 const EN = {
-  title: 'Klyros — Find Your Fit',
+  title: 'Klyros — Smile again',
   description: 'Find your fit. Custom partials reviewed by a licensed dentist and made in a U.S. lab.'
 };
 const ES = {
-  title: 'Klyros — Su nueva sonrisa',
+  title: 'Klyros — Vuelva a sonreír',
   description:
     'Prótesis parciales a su medida, revisadas por un dentista con licencia y hechas en un laboratorio de EE. UU.'
 };

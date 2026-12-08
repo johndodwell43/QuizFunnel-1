@@ -63,7 +63,7 @@ test('each page has its own lang, title, canonical and hreflang pair', () => {
   const html = read('../../index.html');
   const byPath = Object.fromEntries(PAGES.map((p) => [p.path, pageHead(html, p)]));
   assert.match(byPath['/es'], /<html lang="es">/);
-  assert.match(byPath['/es'], /<title>Klyros — Su nueva sonrisa<\/title>/);
+  assert.match(byPath['/es'], /<title>Klyros — Vuelva a sonreír<\/title>/);
   assert.match(byPath['/es'], /rel="canonical" href="https:\/\/quiz\.klyrosdental\.com\/es"/);
   assert.match(byPath['/es'], /hreflang="en" href="https:\/\/quiz\.klyrosdental\.com\/"/);
   assert.match(byPath['/newes'], /hreflang="en" href="https:\/\/quiz\.klyrosdental\.com\/new"/);
