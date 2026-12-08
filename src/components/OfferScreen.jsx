@@ -1284,7 +1284,14 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                 </div>
                 <figcaption className="ba-proof">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8.2-7 9.5C8 19.2 5 15.4 5 11V6z" /><path d="M9 12l2 2 4-4" /></svg>
-                  {t('ba.real', 'Real Klyros patient')}
+                  <span className="ba-proof-txt">
+                    {t('ba.real', 'Real {logo} patient').split('{logo}').map((part, i) => (
+                      <React.Fragment key={i}>
+                        {i > 0 && <img className="ba-proof-logo" src="/images/klyros-wordmark.png" alt="Klyros" width="597" height="210" />}
+                        {part}
+                      </React.Fragment>
+                    ))}
+                  </span>
                 </figcaption>
               </figure>
 

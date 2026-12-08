@@ -148,7 +148,7 @@ export const ES_READBACK = {
   "ba.pill": "Before and after with Flex Partial™",
   "ba.beforeAlt": "Bottom teeth before a Flex Partial™, with a gap on one side",
   "ba.afterAlt": "The same bottom teeth with a Flex Partial™ filling the gap",
-  "ba.real": "Real Klyros patient",
+  "ba.real": "Real patient of {logo}",
   "why.aria": "What you get with Klyros",
   "why.title1": "Everything that is included with your",
   "why.cta": "When your molds arrive, a professional lab technician starts your partial denture.",
