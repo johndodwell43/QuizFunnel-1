@@ -106,7 +106,7 @@ export default function EmailGate({
           <span>{t('gate.how', 'How it works')}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </a>
-        <a className="gate-row" href={LINKS.contact} target="_blank" rel="noopener">
+        <a className="gate-row" href={lang === 'es' ? LINKS.contactEs : LINKS.contact} target="_blank" rel="noopener">
           <span>{t('gate.question', 'Have a question?')}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </a>

@@ -30,6 +30,7 @@ export const LINKS = {
   faq: 'https://www.klyrosdental.com/faq',
   about: 'https://www.klyrosdental.com/about',
   contact: 'https://www.klyrosdental.com/contact',
+  contactEs: 'https://www.klyrosdental.com/contacto',
   email: 'help@klyrosdental.com',
   phone: '(818) 418-1944',
   sms: 'sms:+18184181944'

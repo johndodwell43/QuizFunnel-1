@@ -1440,7 +1440,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
             </span>
             <span className="help-text"><strong>{t('help.email', 'Email us')}</strong><span>{LINKS.email}</span></span>
           </a>
-          <a className="help-tile" href={LINKS.contact} target="_blank" rel="noopener">
+          <a className="help-tile" href={lang === 'es' ? LINKS.contactEs : LINKS.contact} target="_blank" rel="noopener">
             <span className="help-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v12H8l-4 4z" /><path d="M8 9h8M8 12h5" /></svg>
             </span>
