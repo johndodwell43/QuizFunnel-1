@@ -292,6 +292,14 @@ function CasePopup({ onDone, onClose }) {
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const total = where === 'both' ? 3 : 2;
 
+  // When the popup closes, swallow taps for a moment so a quick extra tap doesn't land on the
+  // product photos or the insert video that sit under it.
+  useEffect(() => () => {
+    const swallow = (e) => { e.stopPropagation(); e.preventDefault(); };
+    document.addEventListener('click', swallow, true);
+    setTimeout(() => document.removeEventListener('click', swallow, true), 500);
+  }, []);
+
   useEffect(() => {
     const prev = document.activeElement;
     const onKey = (e) => {
@@ -538,6 +546,9 @@ function InsertClip() {
       loop
       playsInline
       preload="auto"
+      disablePictureInPicture
+      disableRemotePlayback
+      tabIndex={-1}
       aria-label="Flex Partial up close"
       onError={() => setFailed(true)}
     />
@@ -590,6 +601,9 @@ function HeroCard({ shots, teeth }) {
               loop
               playsInline
               preload="auto"
+              disablePictureInPicture
+              disableRemotePlayback
+              tabIndex={-1}
               aria-label={t('hero.videoAria', 'A Flex Partial being put in')}
             />
           </figure>
