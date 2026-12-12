@@ -1,4 +1,4 @@
-// The quiz, in order. Email is collected on the screen before question 1.
+// The quiz, in order. Question 1 is the first screen; the optional email comes after question 5.
 // A "yes" on extraction, pain or loose teeth goes to the simple "start over?" screen.
 export const QUESTIONS = [
   {
@@ -42,4 +42,4 @@ export const QUESTIONS = [
   }
 ];
 
-export const TOTAL_STEPS = QUESTIONS.length + 2; // email gate + questions + result
+export const TOTAL_STEPS = QUESTIONS.length + 2; // questions + optional email + result

@@ -5,12 +5,13 @@ import { EMAIL_CONSENT_DEFAULT, EMAIL_CONSENT_TEXT } from '../lib/consent.js';
 import { isValidEmail, resolveEmailMarketingConsent } from '../lib/email.js';
 import { persistQuizLead } from '../lib/lead.js';
 import { clearPendingQuizLead, rememberPendingQuizLead, scheduleLeadRetry } from '../lib/pendingLead.js';
-import { trackEmailGateViewed, trackLeadCaptured } from '../lib/track.js';
+import { trackEmailGateViewed, trackEmailSkipped, trackLeadCaptured, trackLeadSaveFailed } from '../lib/track.js';
 
 export default function EmailGate({
   initialEmail = '',
   initialEmailConsent = EMAIL_CONSENT_DEFAULT,
-  onSuccess
+  onSuccess,
+  onSkip
 }) {
   const { t, lang } = useLang();
   const emailId = useId();
@@ -42,13 +43,15 @@ export default function EmailGate({
     lock.current = true;
     setSubmitting(true);
     rememberPendingQuizLead(localLead);
+    // They gave an email: that's the lead, whether or not the save to Klaviyo works on the first try.
+    trackLeadCaptured();
     try {
       const saved = await persistQuizLead(localLead);
       clearPendingQuizLead();
-      trackLeadCaptured();
       onSuccess(saved);
     } catch (error) {
       console.error('Lead save failed', error);
+      trackLeadSaveFailed(error && error.message);
       onSuccess(localLead);
       scheduleLeadRetry(localLead);
     }
@@ -57,12 +60,9 @@ export default function EmailGate({
   return (
     <main className="email-gate" data-screen-label="Email">
       <section className="gate-card">
-        <h1 className="email-gate-title">
-          <span className="step-tag">{t('gate.step1', 'Step 1')}</span>{' '}
-          {t('gate.toYour', 'to your')} <span className="u-smile">{t('gate.newSmile', 'new smile')}</span>.
-        </h1>
+        <h1 className="email-gate-title">{t('gate.title', 'Your options are ready.')}</h1>
         <p className="email-gate-sub">
-          {t('gate.sub', 'Enter your email, then answer the 5 questions a licensed dentist uses to begin your case review.')}
+          {t('gate.sub', 'Want a copy sent to your email? This step is optional.')}
         </p>
 
         <form onSubmit={onSubmit} noValidate>
@@ -84,9 +84,19 @@ export default function EmailGate({
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-          <p className="email-gate-why">{t('gate.why', "After the questions, you'll see your partial denture options, pricing and what's included.")}</p>
           <button type="submit" className="email-gate-submit" disabled={!emailReady || submitting}>
-            {submitting ? t('gate.sending', 'Sending…') : t('gate.continue', 'Continue')}
+            {submitting ? t('gate.sending', 'Sending…') : t('gate.continue', 'Show my options')}
+          </button>
+          <button
+            type="button"
+            className="email-gate-skip"
+            disabled={submitting}
+            onClick={() => {
+              trackEmailSkipped();
+              onSkip && onSkip();
+            }}
+          >
+            {t('gate.skip', 'Skip, show my options')}
           </button>
           <label htmlFor={emailConsentId} className="email-gate-consent">
             <input
