@@ -29,7 +29,7 @@ const fb = (name, params = {}, id) =>
 export function trackQuizStarted() {
   ensureId();
   posthog.capture('quiz_started', getUTMs());
-  fb('Lead');
+  // No Meta 'Lead' here: landing on the quiz isn't a lead. Lead fires when an email is given.
 }
 export function trackStep(n) {
   posthog.capture('quiz_step_completed', { step_number: n, step_name: `step_${n}` });
@@ -40,6 +40,14 @@ export function trackEmailGateViewed() {
 export function trackLeadCaptured() {
   // No email, name, or quiz answers — those stay off PostHog and Meta.
   posthog.capture('quiz_email_submitted');
+  fb('Lead');
+}
+export function trackEmailSkipped() {
+  posthog.capture('quiz_email_skipped');
+}
+export function trackLeadSaveFailed(reason) {
+  // Reason is our own short code (no email). Lets the dashboards see a broken save the same day.
+  posthog.capture('quiz_lead_save_failed', { reason: String(reason || 'unknown').slice(0, 40) });
 }
 export function trackOfferPageViewed() {
   posthog.capture('offer_page_viewed');

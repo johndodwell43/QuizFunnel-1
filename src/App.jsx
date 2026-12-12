@@ -49,13 +49,13 @@ function DirectShop() {
 }
 
 // Where the visitor is in the funnel, kept for this browser tab so a refresh doesn't
-// send them back to the email gate. Closing the tab starts fresh.
+// send them back to question 1. Closing the tab starts fresh.
 const PROGRESS_KEY = LANG === 'es' ? 'klyros_quiz_progress_es' : 'klyros_quiz_progress';
 function loadProgress() {
   try {
     const raw = window.sessionStorage.getItem(PROGRESS_KEY);
     const saved = raw ? JSON.parse(raw) : null;
-    if (!saved || !saved.lead || typeof saved.screen !== 'string') return null;
+    if (!saved || typeof saved.screen !== 'string') return null;
     return saved;
   } catch {
     return null;
@@ -63,8 +63,7 @@ function loadProgress() {
 }
 function saveProgress(progress) {
   try {
-    if (progress.lead) window.sessionStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-    else window.sessionStorage.removeItem(PROGRESS_KEY);
+    window.sessionStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
   } catch {
     /* storage blocked: the funnel still works, a refresh just starts over */
   }
@@ -73,7 +72,7 @@ function saveProgress(progress) {
 function Quiz() {
   const restored = useRef(typeof window !== 'undefined' ? loadProgress() : null).current;
   const [step, setStep] = useState(restored?.step ?? 0);
-  const [screen, setScreen] = useState(restored?.screen ?? 'email'); // email | quiz | pause | sms | offer
+  const [screen, setScreen] = useState(restored?.screen ?? 'quiz'); // quiz | pause | email | sms | offer
   const [answers, setAnswers] = useState(restored?.answers ?? {});
   const [lead, setLead] = useState(restored?.lead ?? null);
   const [sel, setSel] = useState(null);
@@ -85,13 +84,14 @@ function Quiz() {
   const leadRef = useRef(null);
   leadRef.current = lead;
 
-  const onGate = lead === null || screen === 'email';
-  const isQuiz = screen === 'quiz' && lead !== null;
-  const isPause = screen === 'pause' && lead !== null;
-  const isOffer = screen === 'offer' && lead !== null;
+  // Questions first. The email step comes after the last question and can be skipped.
+  const isQuiz = screen === 'quiz';
+  const isPause = screen === 'pause';
+  const onGate = screen === 'email';
   const isSms = screen === 'sms' && lead !== null;
+  const isOffer = screen === 'offer' || (screen === 'sms' && lead === null);
 
-  // Fire once when the funnel first mounts. The gate is the first screen.
+  // Fire once when the funnel first mounts. Question 1 is the first screen.
   useEffect(() => {
     captureAttribution();          // first touch: our tagged link, an ad click, or unknown
     emailCode();                   // keep a credit code from one of our emails for this visit
@@ -110,7 +110,7 @@ function Quiz() {
     const saved = leadRef.current !== null;
     if (value === 'yes' && q.pauseKind) {
       setPause({ kind: q.pauseKind, step: stepIndex });
-      setScreen(saved ? 'pause' : 'email');
+      setScreen('pause');
       setSel(null);
       return;
     }
@@ -138,29 +138,29 @@ function Quiz() {
 
   const goBack = useCallback(() => {
     if (screen === 'offer') {
-      setScreen('sms');
+      setScreen(lead ? 'sms' : 'email');
       return;
     }
-    if (screen === 'sms' || screen === 'pause') {
+    if (screen === 'sms') {
+      setScreen('email');
+      return;
+    }
+    if (screen === 'email' || screen === 'pause') {
       setScreen('quiz');
       setStep(screen === 'pause' ? pause.step : QUESTIONS.length - 1);
       setSel(null);
       return;
     }
-    if (screen === 'email' || lead === null) return;
     if (step > 0) {
       setStep(step - 1);
       setSel(null);
-      return;
     }
-    setScreen('email');
-    setSel(null);
   }, [lead, pause.step, screen, step]);
 
-  // "Yes, start over": back to question 1. They already gave their email, so skip the gate.
+  // "Yes, start over": back to question 1.
   const restart = useCallback(() => {
     setStep(0);
-    setScreen(leadRef.current ? 'quiz' : 'email');
+    setScreen('quiz');
     setAnswers({});
     setSel(null);
     setPause({ kind: 'healing', step: 2 });
@@ -168,12 +168,16 @@ function Quiz() {
 
   const continueAfterLead = useCallback((saved) => {
     setLead(saved);
-    setScreen('quiz');
+    setScreen('sms');
+    setSel(null);
+  }, []);
+  const skipEmail = useCallback(() => {
+    setScreen('offer');
     setSel(null);
   }, []);
 
-  // Gate is step 1, questions follow, result is the last step. Same total as before.
-  const stepNum = onGate ? 1 : isQuiz ? step + 2 : TOTAL_STEPS;
+  // Questions are steps 1-5, the optional email is step 6, the result is the last step.
+  const stepNum = isQuiz ? step + 1 : onGate ? QUESTIONS.length + 1 : TOTAL_STEPS;
   const progress = isOffer || isPause ? 100 : Math.round((stepNum / TOTAL_STEPS) * 100);
 
   return (
@@ -195,7 +199,7 @@ function Quiz() {
         style={{ width: '100%' }}
       >
         <Header
-          showBack={!onGate && !isOffer}
+          showBack={!isOffer && !(isQuiz && step === 0)}
           onBack={goBack}
           gate={onGate}
           plain={isSms || isOffer}
@@ -213,6 +217,7 @@ function Quiz() {
             initialEmailConsent={lead ? lead.emailMarketingConsent === true : true}
             initialSmsConsent={lead?.smsConsent === true}
             onSuccess={continueAfterLead}
+            onSkip={skipEmail}
           />
         )}
         {isQuiz && (
