@@ -260,7 +260,7 @@ export const ES_READBACK = {
   "smile.label": "AI simulation · actual results vary",
   "smile.title": "See your new smile",
   "smile.kicker": "Preview at no cost · about 10 seconds",
-  "smile.sub": "Upload a smiling photo. We fill the space so it matches your own teeth and you can see yourself with your tooth back.",
+  "smile.sub": "Upload a photo where the space is visible, front or back. We fill it so it matches your own teeth and you can see yourself with your tooth back.",
   "smile.tip1": "Smile wide so the space shows",
   "smile.tip2": "Face the light, with the phone at eye level",
   "smile.err.photo": "We could not read that photo. Try another, taken with good light.",
@@ -295,5 +295,7 @@ export const ES_READBACK = {
   "smile.after": "Preview",
   "smile.err.camera": "We could not open your camera. Allow access to the camera or upload a photo.",
   "smile.shoot": "Take photo",
-  "smile.cancel": "Cancel"
+  "smile.cancel": "Cancel",
+  "smile.tip3": "Missing a molar? Open your mouth wide so we can see it",
+  "smile.err.nogap": "We could not see a missing tooth in that photo. Show the space well and try again. If it is a molar, open your mouth wide."
 };

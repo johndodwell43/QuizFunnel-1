@@ -77,7 +77,7 @@ export default function SmileApp() {
       window.scrollTo({ top: 0 });
     } catch (e) {
       trackSmile('preview_failed', { reason: String(e.message || 'busy').slice(0, 20) });
-      setError(e.message === 'offline' ? 'offline' : e.message === 'too-big' || e.message === 'bad-image' ? 'photo' : 'busy');
+      setError(e.message === 'no-gap' ? 'nogap' : e.message === 'offline' ? 'offline' : e.message === 'too-big' || e.message === 'bad-image' ? 'photo' : 'busy');
       setScreen('intro');
     }
   }
@@ -127,6 +127,7 @@ export default function SmileApp() {
   const errText = {
     photo: t('smile.err.photo', "We couldn't read that photo. Try another one, taken in good light."),
     offline: t('smile.err.offline', "You're offline. Check your connection and try again."),
+    nogap: t('smile.err.nogap', "We couldn't see a missing tooth in that photo. Show the gap clearly and try again. For a back tooth, open wide."),
     camera: t('smile.err.camera', "We couldn't open your camera. Allow camera access, or upload a photo instead."),
     busy: t('smile.err.busy', 'Our preview is busy right now. Please try again in a moment.')
   };
@@ -141,11 +142,12 @@ export default function SmileApp() {
             <p className="smile-kicker">{t('smile.kicker', 'Free preview · about 10 seconds')}</p>
             <h1 className="smile-title">{t('smile.title', 'See your new smile')}</h1>
             <p className="smile-sub">
-              {t('smile.sub', 'Add a smiling photo. We fill the gap to match your own teeth, so you can see yourself with your tooth back.')}
+              {t('smile.sub', 'Add a photo that shows the gap, front or back. We fill it to match your own teeth, so you can see yourself with your tooth back.')}
             </p>
             <ul className="smile-tips">
               <li>{t('smile.tip1', 'Smile wide so the gap shows')}</li>
               <li>{t('smile.tip2', 'Face the light, phone at eye level')}</li>
+              <li>{t('smile.tip3', 'Missing a back tooth? Open wide so we can see it')}</li>
             </ul>
 
             {error && <p className="smile-error" role="alert">{errText[error]}</p>}

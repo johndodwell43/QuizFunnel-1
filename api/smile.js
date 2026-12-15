@@ -37,6 +37,7 @@ export default async function handler(req, res) {
     const out = await makePreview(img, token, { ...(pick ? { models: pick, perTryMs: 55000 } : {}), zdr });
     res.status(200).json({ ok: true, ...out });
   } catch (e) {
+    if (e.reason === 'no-gap') { res.status(422).json({ ok: false, reason: 'no-gap' }); return; }
     const reason = String(e.reason || 'error').replace(/[^a-z0-9_-]/gi, '').slice(0, 60);
     console.error(`smile failed reason=${reason}`);
     res.status(502).json({ ok: false, reason });

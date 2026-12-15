@@ -1,5 +1,5 @@
 // Calls /api/smile with retries. Returns { image } or throws Error(reason).
-// reason: 'offline' | 'too-big' | 'bad-image' | 'busy' (after retries).
+// reason: 'offline' | 'too-big' | 'bad-image' | 'no-gap' | 'busy' (after retries).
 export async function requestPreview(image, { fetchImpl = fetch, tries = 2, timeoutMs = 60000, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   let last = 'busy';
   for (let i = 0; i < tries; i++) {
@@ -15,7 +15,7 @@ export async function requestPreview(image, { fetchImpl = fetch, tries = 2, time
       let j = {};
       try { j = await r.json(); } catch { /* not JSON */ }
       if (r.ok && j.ok && typeof j.image === 'string') return { image: j.image };
-      if (r.status === 400 || r.status === 413) throw Object.assign(new Error(j.reason || 'bad-image'), { final: true });
+      if (r.status === 400 || r.status === 413 || r.status === 422) throw Object.assign(new Error(j.reason || 'bad-image'), { final: true });
       last = 'busy';
     } catch (e) {
       if (e.final) throw e;

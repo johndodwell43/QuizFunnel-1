@@ -18,15 +18,17 @@ export const TEST_MODELS = [
 
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // the browser sends ~1024px JPEG, well under this
 
+export const NO_GAP = 'NO_GAP';
 export const PROMPT = [
-  'Edit this photo of a real person smiling. Only change the teeth.',
-  'Where a tooth is missing (a gap or dark space in the smile), add a natural-looking replacement tooth.',
-  'Each added tooth must match the neighbouring natural teeth exactly: the same shade and colour (do NOT whiten),',
-  'the same translucency, size, shape, wear and slight irregularity, and the same gum line.',
-  'Keep every existing tooth exactly as it is. Do not straighten, whiten or "perfect" the smile.',
-  'Keep the face, lips, skin, hair, lighting, background, framing and image size identical.',
+  'Edit this photo of a real person showing their teeth. Only change the teeth.',
+  'The photo may be a smile (front teeth) or an open mouth showing the back teeth (premolars and molars).',
+  'Wherever a tooth is missing (a gap, dark space or bare gum where a tooth should be), front or back, add a natural-looking replacement tooth.',
+  'Each added tooth must be the right kind for its position (incisor, canine, premolar or molar) and match the neighbouring natural teeth exactly:',
+  'the same shade and colour (do NOT whiten), the same translucency, size, shape, wear and slight irregularity, and the same gum line.',
+  'Keep every existing tooth exactly as it is. Do not straighten, whiten or "perfect" the teeth.',
+  'Keep the face, lips, tongue, skin, hair, lighting, background, framing and image size identical.',
   'The result must look like an untouched phone photo of the same person.',
-  'If no tooth is missing, return the photo unchanged.'
+  `If you cannot see any missing tooth, or no teeth are visible, do not return an image: reply with only the text ${NO_GAP}.`
 ].join(' ');
 
 export function parseDataUrl(dataUrl) {
@@ -76,6 +78,9 @@ async function viaChat(model, img, token, signal, fetchImpl, zdr = true) {
   if (!r.ok) throw Object.assign(new Error('gateway'), { reason: await failReason(r) });
   const j = await r.json();
   const url = j?.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+  if (!url && String(j?.choices?.[0]?.message?.content || '').includes(NO_GAP)) {
+    throw Object.assign(new Error('no gap'), { reason: 'no-gap' });
+  }
   if (!url || !url.startsWith('data:image/')) throw Object.assign(new Error('no image'), { reason: 'no-image' });
   return url;
 }
@@ -116,6 +121,7 @@ export async function makePreview(img, token, { models = MODELS, perTryMs = 2800
       const image = await callModel(model, img, token, { signal: ctrl.signal, fetchImpl, zdr });
       return { image, model, ms: Date.now() - t0 };
     } catch (e) {
+      if (e.reason === 'no-gap') throw e; // a clear answer, not a failure: don't ask another model
       last = ctrl.signal.aborted ? 'timeout' : e.reason || 'error';
     } finally {
       clearTimeout(timer);

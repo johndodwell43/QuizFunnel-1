@@ -5,7 +5,7 @@ import { fitSize } from './photo.js';
 import { requestPreview } from './request.js';
 import { offerForAnswers } from '../lib/offerMatch.js';
 import { isSmilePath, langFromPath } from '../i18n/core.js';
-import { parseDataUrl, makePreview, PROMPT, MODELS } from '../../api/smileCore.js';
+import { parseDataUrl, makePreview, PROMPT, MODELS, NO_GAP } from '../../api/smileCore.js';
 import handler from '../../api/smile.js';
 
 const IMG = 'data:image/jpeg;base64,' + Buffer.from('fake-jpeg').toString('base64');
@@ -54,6 +54,7 @@ test('only image data URLs are accepted', () => {
 
 test('the prompt keeps their own shade and does not whiten or straighten', () => {
   assert.match(PROMPT, /same shade/);
+  assert.match(PROMPT, /molars/);
   assert.match(PROMPT, /do NOT whiten/);
   assert.match(PROMPT, /Do not straighten/);
 });
@@ -113,4 +114,15 @@ test('every preview carries the AI simulation label and the consent comes before
   assert.match(src, /full refund minus a \$49 review fee/);
   for (const ev of ['preview_started', 'photo_added', 'preview_shown', 'price_seen']) assert.match(src, new RegExp(`'${ev}'`));
   assert.match(readFileSync(new URL('../lib/track.js', import.meta.url), 'utf8'), /'checkout_clicked'/);
+});
+
+test('a photo with no visible gap says so, without trying a second model or retrying', async () => {
+  let n = 0;
+  const fetchImpl = async () => { n++; return { ok: true, json: async () => ({ choices: [{ message: { content: NO_GAP } }] }) }; };
+  await assert.rejects(makePreview(parseDataUrl(IMG), 'tok', { fetchImpl }), (e) => e.reason === 'no-gap');
+  assert.equal(n, 1);
+  let m = 0;
+  const browserFetch = async () => { m++; return { ok: false, status: 422, json: async () => ({ ok: false, reason: 'no-gap' }) }; };
+  await assert.rejects(requestPreview(IMG, { fetchImpl: browserFetch, wait: noWait }), /no-gap/);
+  assert.equal(m, 1);
 });

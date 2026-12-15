@@ -262,7 +262,7 @@ export const ES = {
   "smile.label": "Simulación con IA · los resultados reales varían",
   "smile.title": "Vea su nueva sonrisa",
   "smile.kicker": "Vista previa sin costo · unos 10 segundos",
-  "smile.sub": "Suba una foto sonriendo. Rellenamos el espacio para que combine con sus propios dientes y pueda verse con su diente de vuelta.",
+  "smile.sub": "Suba una foto donde se vea el espacio, adelante o atrás. Lo rellenamos para que combine con sus propios dientes y pueda verse con su diente de vuelta.",
   "smile.tip1": "Sonría amplio para que se vea el espacio",
   "smile.tip2": "Mire hacia la luz, con el teléfono a la altura de los ojos",
   "smile.err.photo": "No pudimos leer esa foto. Pruebe con otra, tomada con buena luz.",
@@ -297,5 +297,7 @@ export const ES = {
   "smile.after": "Vista previa",
   "smile.err.camera": "No pudimos abrir su cámara. Permita el acceso a la cámara o suba una foto.",
   "smile.shoot": "Tomar foto",
-  "smile.cancel": "Cancelar"
+  "smile.cancel": "Cancelar",
+  "smile.tip3": "¿Le falta una muela? Abra bien la boca para que podamos verla",
+  "smile.err.nogap": "No pudimos ver un diente faltante en esa foto. Muestre bien el espacio e intente de nuevo. Si es una muela, abra bien la boca."
 };
