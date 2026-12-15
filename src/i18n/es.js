@@ -287,7 +287,7 @@ export const ES = {
   "smile.teeth.few": "De 2 a 6 dientes",
   "smile.priceTitle": "Su precio",
   "smile.dentist": "Un dentista con licencia en su estado revisa su caso antes de que se haga cualquier cosa.",
-  "smile.refund": "Si nuestro dentista asociado no acepta su caso, le devolvemos su pago, menos una tarifa de revisión de $49.",
+  "smile.refund": "Si nuestro dentista asociado no acepta su caso, le devolvemos su dinero, menos una tarifa de revisión de $49.",
   "smile.refundLink": "Política de reembolso",
   "smile.checkout": "Empezar mi pedido · {price}",
   "smile.affirm": "O pague a plazos al finalizar la compra.",

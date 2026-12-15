@@ -49,6 +49,9 @@ async function viaChat(model, img, token, signal, fetchImpl) {
       model,
       modalities: ['text', 'image'],
       stream: false,
+      // Zero data retention: the gateway only routes to a provider that keeps nothing.
+      // If none is available the request fails (the page says "busy") rather than run without it.
+      providerOptions: { gateway: { zeroDataRetention: true } },
       messages: [
         {
           role: 'user',
@@ -71,6 +74,7 @@ async function viaEdits(model, img, token, signal, fetchImpl) {
   const form = new FormData();
   form.append('model', model);
   form.append('prompt', PROMPT);
+  form.append('providerOptions', JSON.stringify({ gateway: { zeroDataRetention: true } }));
   form.append('image', new Blob([Buffer.from(img.b64, 'base64')], { type: img.mime }), 'photo.jpg');
   const r = await fetchImpl(`${GATEWAY}/images/edits`, {
     method: 'POST',

@@ -61,7 +61,9 @@ test('the prompt keeps their own shade and does not whiten or straighten', () =>
 test('falls back to the second model when the first fails', async () => {
   const seen = [];
   const fetchImpl = async (url, opts) => {
-    const model = JSON.parse(opts.body).model;
+    const sent = JSON.parse(opts.body);
+    const model = sent.model;
+    assert.equal(sent.providerOptions.gateway.zeroDataRetention, true);
     seen.push(model);
     if (model === MODELS[0]) return { ok: false, status: 500, json: async () => ({}) };
     return { ok: true, json: async () => ({ choices: [{ message: { images: [{ image_url: { url: 'data:image/png;base64,QQ==' } }] } }] }) };

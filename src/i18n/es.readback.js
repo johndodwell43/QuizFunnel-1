@@ -285,7 +285,7 @@ export const ES_READBACK = {
   "smile.teeth.few": "From 2 to 6 teeth",
   "smile.priceTitle": "Your price",
   "smile.dentist": "A dentist licensed in your state reviews your case before anything is made.",
-  "smile.refund": "If our partner dentist does not accept your case, we give back your payment, minus a review fee of $49.",
+  "smile.refund": "If our partner dentist does not accept your case, we give you your money back, minus a review fee of $49.",
   "smile.refundLink": "Refund policy",
   "smile.checkout": "Start my order · {price}",
   "smile.affirm": "Or pay in installments when finishing the purchase.",
