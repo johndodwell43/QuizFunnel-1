@@ -1,6 +1,8 @@
 // Browser-side photo helpers. The photo never leaves the device except in the one request
 // that makes the preview. Nothing here stores it.
 
+import { cropBox } from './face.js';
+
 export const MAX_SIDE = 1024;
 
 // Fit (w, h) inside max x max, keeping the ratio. Never upscales.
@@ -12,7 +14,9 @@ export function fitSize(w, h, max = MAX_SIDE) {
 
 // Decode any phone photo (HEIC on iOS Safari comes through as JPEG via the file input),
 // honour EXIF rotation, shrink to <= 1024px, return a JPEG data URL.
-export async function fileToJpeg(file, max = MAX_SIDE) {
+// findFace (optional): async (image) -> face box. When the face is small in the photo (taken from
+// far away) the photo is cropped in on the face first, from the full-size original.
+export async function fileToJpeg(file, max = MAX_SIDE, findFace = null) {
   if (!file || !/^image\//.test(file.type || 'image/')) throw new Error('not-image');
   let src;
   try {
@@ -26,12 +30,17 @@ export async function fileToJpeg(file, max = MAX_SIDE) {
       im.src = url;
     });
   }
-  const { w, h } = fitSize(src.width, src.height, max);
+  let box = null;
+  if (findFace) {
+    try { box = cropBox(await findFace(src), src.width, src.height); } catch { box = null; }
+  }
+  const from = box || { x: 0, y: 0, w: src.width, h: src.height };
+  const { w, h } = fitSize(from.w, from.h, max);
   if (!w) throw new Error('decode');
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  c.getContext('2d').drawImage(src, 0, 0, w, h);
+  c.getContext('2d').drawImage(src, from.x, from.y, from.w, from.h, 0, 0, w, h);
   if (src.close) src.close();
   return c.toDataURL('image/jpeg', 0.88);
 }

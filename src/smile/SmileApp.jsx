@@ -7,6 +7,7 @@ import { money, LINKS, DENTIST_LINE } from '../config.js';
 import { trackSmile, smileCheckoutTracking } from '../lib/track.js';
 import { fileToJpeg, stampLabel, fitSize } from './photo.js';
 import { requestPreview } from './request.js';
+import { distanceHint, videoFaceFinder, findFaceInImage } from './face.js';
 import './smile.css';
 
 // /smile and /sonrisa: "See your new smile". Photo -> AI preview -> 2 quick questions -> price -> checkout.
@@ -33,8 +34,9 @@ export default function SmileApp() {
   const [teeth, setTeeth] = useState(null);
   const [sku, setSku] = useState('flex');
   const [cam, setCam] = useState(false);
-  // Phones open their own camera from the file input. Computers have no such thing, so they get a webcam view.
-  const useWebcam = useRef(wantsWebcam()).current;
+  // Live camera view with closer/further guidance wherever the browser allows it. If it can't open
+  // (some in-app browsers), phones fall back to their own camera app.
+  const [useWebcam, setUseWebcam] = useState(hasLiveCamera);
   const priceRef = useRef(null);
   const priceSeen = useRef(false);
   const label = t('smile.label', 'AI simulation · actual results vary');
@@ -48,7 +50,7 @@ export default function SmileApp() {
     setError(null);
     let jpeg;
     try {
-      jpeg = await fileToJpeg(file);
+      jpeg = await fileToJpeg(file, undefined, findFaceInImage);
     } catch {
       setError('photo');
       return;
@@ -128,6 +130,7 @@ export default function SmileApp() {
     photo: t('smile.err.photo', "We couldn't read that photo. Try another one, taken in good light."),
     offline: t('smile.err.offline', "You're offline. Check your connection and try again."),
     nogap: t('smile.err.nogap', "We couldn't see a missing tooth in that photo. Show the gap clearly and try again. For a back tooth, open wide."),
+    cameratap: t('smile.err.cameratap', "Tap Take a selfie again to use your phone's camera."),
     camera: t('smile.err.camera', "We couldn't open your camera. Allow camera access, or upload a photo instead."),
     busy: t('smile.err.busy', 'Our preview is busy right now. Please try again in a moment.')
   };
@@ -190,7 +193,13 @@ export default function SmileApp() {
           <Webcam
             t={t}
             onShot={(jpeg) => usePhoto(jpeg, 'webcam')}
-            onClose={(failed) => { setCam(false); if (failed) setError('camera'); }}
+            onClose={(failed) => {
+              setCam(false);
+              if (!failed) return;
+              const phone = window.matchMedia?.('(pointer: coarse)').matches;
+              if (phone) setUseWebcam(false);
+              setError(phone ? 'cameratap' : 'camera');
+            }}
           />
         )}
 
@@ -266,16 +275,17 @@ export default function SmileApp() {
   );
 }
 
-function wantsWebcam() {
-  if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) return false;
-  return !window.matchMedia?.('(pointer: coarse)').matches;
+function hasLiveCamera() {
+  return typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 }
 
-// Computer webcam: live view, one button. The stream is stopped as soon as the shot is taken or the view closes.
+// Live camera with real-time distance guidance. Face finding runs on the device. The stream is
+// stopped as soon as the shot is taken or the view closes. The button always works, with or without guidance.
 function Webcam({ t, onShot, onClose }) {
   const video = useRef(null);
   const stream = useRef(null);
   const [live, setLive] = useState(false);
+  const [hint, setHint] = useState(null); // null until the face finder is ready
   useEffect(() => {
     let gone = false;
     navigator.mediaDevices
@@ -292,6 +302,25 @@ function Webcam({ t, onShot, onClose }) {
       stream.current?.getTracks().forEach((x) => x.stop());
     };
   }, []);
+  useEffect(() => {
+    if (!live) return undefined;
+    let timer = null;
+    let off = false;
+    videoFaceFinder()
+      .then((find) => {
+        if (off) return;
+        timer = setInterval(() => {
+          const v = video.current;
+          if (!v || v.readyState < 2 || !v.videoWidth) return;
+          try {
+            const face = find(v);
+            setHint(distanceHint(face ? face.width / v.videoWidth : null));
+          } catch { /* skip this frame */ }
+        }, 250);
+      })
+      .catch(() => { /* no guidance: the plain camera still works */ });
+    return () => { off = true; if (timer) clearInterval(timer); };
+  }, [live]);
   function shoot() {
     const v = video.current;
     const { w, h } = fitSize(v.videoWidth, v.videoHeight);
@@ -305,10 +334,22 @@ function Webcam({ t, onShot, onClose }) {
     g.drawImage(v, 0, 0, w, h);
     onShot(c.toDataURL('image/jpeg', 0.88));
   }
+  const hints = {
+    none: t('smile.cam.none', 'Put your face in the frame'),
+    closer: t('smile.cam.closer', 'Move closer'),
+    back: t('smile.cam.back', 'Move back a little'),
+    good: t('smile.cam.good', 'Perfect. Smile and hold still')
+  };
   return (
     <div className="smile-cam" role="dialog" aria-modal="true" aria-label={t('smile.take', 'Take a selfie')}>
       <div className="smile-cam-box">
-        <video ref={video} playsInline muted className="smile-cam-video" />
+        <div className={'smile-cam-view' + (hint === 'good' ? ' is-good' : '')}>
+          <video ref={video} playsInline muted className="smile-cam-video" />
+          <div className="smile-cam-oval" aria-hidden="true" />
+          <p className="smile-cam-hint" aria-live="polite">
+            {hint ? hints[hint] : t('smile.cam.start', 'Fill the oval with your face')}
+          </p>
+        </div>
         <button className="smile-btn" disabled={!live} onClick={shoot}>{t('smile.shoot', 'Take photo')}</button>
         <button className="smile-link" onClick={() => onClose(false)}>{t('smile.cancel', 'Cancel')}</button>
       </div>

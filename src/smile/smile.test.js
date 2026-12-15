@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fitSize } from './photo.js';
 import { requestPreview } from './request.js';
+import { distanceHint, cropBox } from './face.js';
 import { offerForAnswers } from '../lib/offerMatch.js';
 import { isSmilePath, langFromPath } from '../i18n/core.js';
 import { parseDataUrl, makePreview, PROMPT, MODELS, NO_GAP } from '../../api/smileCore.js';
@@ -125,4 +126,21 @@ test('a photo with no visible gap says so, without trying a second model or retr
   const browserFetch = async () => { m++; return { ok: false, status: 422, json: async () => ({ ok: false, reason: 'no-gap' }) }; };
   await assert.rejects(requestPreview(IMG, { fetchImpl: browserFetch, wait: noWait }), /no-gap/);
   assert.equal(m, 1);
+});
+
+test('camera guidance: closer when the face is small, back when too big, good in between', () => {
+  assert.equal(distanceHint(null), 'none');
+  assert.equal(distanceHint(0.2), 'closer');
+  assert.equal(distanceHint(0.55), 'good');
+  assert.equal(distanceHint(0.9), 'back');
+});
+
+test('far-away photos are cropped in on the face; close ones are left alone', () => {
+  assert.equal(cropBox({ x: 100, y: 100, width: 600, height: 700 }, 1000, 1400), null);
+  const b = cropBox({ x: 1800, y: 1000, width: 400, height: 500 }, 4000, 3000);
+  assert.deepEqual(b, { x: 1560, y: 710, w: 880, h: 1200 });
+  const edge = cropBox({ x: 0, y: 0, width: 300, height: 300 }, 4000, 3000);
+  assert.equal(edge.x, 0);
+  assert.equal(edge.y, 0);
+  assert.equal(cropBox(null, 4000, 3000), null);
 });

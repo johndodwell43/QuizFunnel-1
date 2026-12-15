@@ -299,5 +299,11 @@ export const ES = {
   "smile.shoot": "Tomar foto",
   "smile.cancel": "Cancelar",
   "smile.tip3": "¿Le falta una muela? Abra bien la boca para que podamos verla",
-  "smile.err.nogap": "No pudimos ver un diente faltante en esa foto. Muestre bien el espacio e intente de nuevo. Si es una muela, abra bien la boca."
+  "smile.err.nogap": "No pudimos ver un diente faltante en esa foto. Muestre bien el espacio e intente de nuevo. Si es una muela, abra bien la boca.",
+  "smile.err.cameratap": "Toque Tomarme una selfie otra vez para usar la cámara de su teléfono.",
+  "smile.cam.none": "Ponga su cara dentro del marco",
+  "smile.cam.closer": "Acérquese",
+  "smile.cam.back": "Aléjese un poco",
+  "smile.cam.good": "Perfecto. Sonría y no se mueva",
+  "smile.cam.start": "Llene el óvalo con su cara"
 };

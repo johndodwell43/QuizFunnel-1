@@ -297,5 +297,11 @@ export const ES_READBACK = {
   "smile.shoot": "Take photo",
   "smile.cancel": "Cancel",
   "smile.tip3": "Missing a molar? Open your mouth wide so we can see it",
-  "smile.err.nogap": "We could not see a missing tooth in that photo. Show the space well and try again. If it is a molar, open your mouth wide."
+  "smile.err.nogap": "We could not see a missing tooth in that photo. Show the space well and try again. If it is a molar, open your mouth wide.",
+  "smile.err.cameratap": "Tap Take a selfie of myself again to use your phone's camera.",
+  "smile.cam.none": "Put your face inside the frame",
+  "smile.cam.closer": "Move closer",
+  "smile.cam.back": "Move back a little",
+  "smile.cam.good": "Perfect. Smile and do not move",
+  "smile.cam.start": "Fill the oval with your face"
 };
