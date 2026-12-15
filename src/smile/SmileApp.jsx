@@ -142,16 +142,12 @@ export default function SmileApp() {
 
         {screen === 'intro' && (
           <section className="smile-card">
-            <p className="smile-kicker">{t('smile.kicker', 'Free preview · about 10 seconds')}</p>
+            <p className="smile-kicker">{t('smile.kicker', 'Free · takes 10 seconds')}</p>
             <h1 className="smile-title">{t('smile.title', 'See your new smile')}</h1>
             <p className="smile-sub">
-              {t('smile.sub', 'Add a photo that shows the gap, front or back. We fill it to match your own teeth, so you can see yourself with your tooth back.')}
+              {t('smile.sub', 'Snap a photo. See yourself with your tooth back.')}
             </p>
-            <ul className="smile-tips">
-              <li>{t('smile.tip1', 'Smile wide so the gap shows')}</li>
-              <li>{t('smile.tip2', 'Face the light, phone at eye level')}</li>
-              <li>{t('smile.tip3', 'Missing a back tooth? Open wide so we can see it')}</li>
-            </ul>
+<p className="smile-tip">{t('smile.tip', 'Show the gap. Back tooth? Open wide.')}</p>
 
             {error && <p className="smile-error" role="alert">{errText[error]}</p>}
             {error === 'busy' && before && (
@@ -163,7 +159,7 @@ export default function SmileApp() {
             <label className="smile-consent">
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
               <span>
-                {t('smile.consent', 'I agree my photo is used only to make my preview. Klyros does not save it, and it is gone when you close this page.')}
+                {t('smile.consent', 'Use my photo only to make my preview. It is not saved.')}
               </span>
             </label>
 
@@ -184,7 +180,7 @@ export default function SmileApp() {
               </label>
             </div>
             <p className="smile-fine">
-              {t('smile.fine', 'Use a photo of yourself only. The preview is an AI simulation, not a diagnosis or treatment plan. Actual results vary.')}
+              {t('smile.fine', 'Your own photo only. AI simulation, not a diagnosis. Actual results vary.')}
             </p>
           </section>
         )}
@@ -209,7 +205,7 @@ export default function SmileApp() {
               {before && <img src={before} alt="" />}
             </div>
             <p className="smile-title-sm">{t('smile.working', 'Making your preview…')}</p>
-            <p className="smile-sub">{t('smile.workingSub', 'Matching your shade and shape. This takes about 10 seconds.')}</p>
+            <p className="smile-sub">{t('smile.workingSub', 'About 10 seconds.')}</p>
           </section>
         )}
 

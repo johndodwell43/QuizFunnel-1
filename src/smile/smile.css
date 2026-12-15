@@ -6,7 +6,7 @@
 .smile-title-sm { margin: 4px 0 12px; font-size: 24px; line-height: 1.2; font-weight: 800; }
 .smile-h2 { margin: 6px 0 10px; font-size: 19px; font-weight: 700; }
 .smile-sub { margin: 0 0 12px; font-size: 17px; line-height: 1.45; color: #454e5c; }
-.smile-tips { margin: 0 0 14px; padding-left: 20px; color: #454e5c; font-size: 15px; line-height: 1.6; }
+.smile-tip { margin: 0 0 14px; color: #454e5c; font-size: 15px; font-weight: 600; }
 .smile-consent { display: flex; gap: 10px; align-items: flex-start; background: #eef5ff; border-radius: 14px; padding: 12px; font-size: 15px; line-height: 1.4; margin-bottom: 14px; cursor: pointer; }
 .smile-consent input { width: 22px; height: 22px; flex: 0 0 22px; margin: 0; accent-color: #2F5BEA; }
 .smile-actions { display: grid; gap: 10px; }
