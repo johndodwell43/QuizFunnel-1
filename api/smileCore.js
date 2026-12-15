@@ -40,6 +40,16 @@ export function gatewayToken(req, env = process.env) {
   return env.AI_GATEWAY_API_KEY || env.VERCEL_OIDC_TOKEN || req?.headers?.['x-vercel-oidc-token'] || '';
 }
 
+// The gateway's own short error code (e.g. no_zdr_providers_available). Never any request content.
+async function failReason(r) {
+  let type = '';
+  try {
+    const j = await r.json();
+    type = String(j?.error?.type || j?.type || j?.error?.code || '').replace(/[^a-z0-9_]/gi, '').slice(0, 40);
+  } catch { /* not JSON */ }
+  return `http-${r.status}${type ? '-' + type : ''}`;
+}
+
 async function viaChat(model, img, token, signal, fetchImpl) {
   const r = await fetchImpl(`${GATEWAY}/chat/completions`, {
     method: 'POST',
@@ -63,7 +73,7 @@ async function viaChat(model, img, token, signal, fetchImpl) {
       ]
     })
   });
-  if (!r.ok) throw Object.assign(new Error('gateway'), { reason: `http-${r.status}` });
+  if (!r.ok) throw Object.assign(new Error('gateway'), { reason: await failReason(r) });
   const j = await r.json();
   const url = j?.choices?.[0]?.message?.images?.[0]?.image_url?.url;
   if (!url || !url.startsWith('data:image/')) throw Object.assign(new Error('no image'), { reason: 'no-image' });
@@ -82,7 +92,7 @@ async function viaEdits(model, img, token, signal, fetchImpl) {
     headers: { authorization: `Bearer ${token}` },
     body: form
   });
-  if (!r.ok) throw Object.assign(new Error('gateway'), { reason: `http-${r.status}` });
+  if (!r.ok) throw Object.assign(new Error('gateway'), { reason: await failReason(r) });
   const j = await r.json();
   const b64 = j?.data?.[0]?.b64_json;
   if (b64) return `data:image/png;base64,${b64}`;
