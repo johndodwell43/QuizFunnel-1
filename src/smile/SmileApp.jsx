@@ -379,6 +379,7 @@ function Example({ t }) {
         after={EXAMPLE.after}
         label={t('smile.exampleLabel', 'Example · AI-generated person · simulation')}
         t={t}
+        loop
       />
     </div>
   );
@@ -390,13 +391,20 @@ function AutoSet({ set }) {
 }
 
 // Before/after reveal: drag (or tap) to slide. Plays a one-time sweep so the change is obvious.
-function Compare({ before, after, label, t }) {
+// loop: sweep back and forth on its own (the intro example) until the visitor touches it.
+function Compare({ before, after, label, t, loop = false }) {
   const [pos, setPos] = useState(100);
   const box = useRef(null);
   useEffect(() => {
-    const a = setTimeout(() => setPos(50), 350);
+    const a = setTimeout(() => setPos(loop ? 30 : 50), 350);
     return () => clearTimeout(a);
-  }, []);
+  }, [loop]);
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!loop || touched) return undefined;
+    const id = setInterval(() => setPos((p) => (p < 50 ? 85 : 30)), 2200);
+    return () => clearInterval(id);
+  }, [loop, touched]);
   function move(clientX) {
     const r = box.current.getBoundingClientRect();
     setPos(Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100)));
@@ -405,7 +413,7 @@ function Compare({ before, after, label, t }) {
     <div
       className="smile-frame smile-compare"
       ref={box}
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); move(e.clientX); }}
+      onPointerDown={(e) => { setTouched(true); e.currentTarget.setPointerCapture?.(e.pointerId); move(e.clientX); }}
       onPointerMove={(e) => e.buttons && move(e.clientX)}
       role="slider"
       aria-label={t('smile.slider', 'Before and after')}
