@@ -87,7 +87,7 @@ test('every Spanish line has an English read-back, and nothing is left over', ()
 const ENGLISH_ONLY = /^(cmp\.warranty|cmp\.life|sms\.(take|off|yourPartial|subReward|apply)|help\.text)/;
 
 function sourceKeys() {
-  const files = ['App.jsx', ...readdirSync(new URL('../components/', import.meta.url)).map((f) => `components/${f}`)]
+  const files = ['App.jsx', 'smile/SmileApp.jsx', ...readdirSync(new URL('../components/', import.meta.url)).map((f) => `components/${f}`)]
     .filter((f) => f.endsWith('.jsx'));
   const pat = /\bt\(\s*(['"])([^'"`$]+)\1\s*,/g;
   const keys = new Set();

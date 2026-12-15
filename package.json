@@ -7,11 +7,12 @@
     "dev": "vite",
     "build": "vite build && node scripts/lang-pages.mjs",
     "preview": "vite preview",
-    "test": "eslint src api scripts && node --test api/saveLead.test.js api/quiz-lead.test.js src/lib/pendingLead.test.js src/lib/offerMatch.test.js src/lib/offerCopy.test.js src/lib/reward.test.js src/lib/savedCase.test.js src/lib/entrySource.test.js src/i18n/i18n.test.js",
+    "test": "eslint src api scripts && node --test api/saveLead.test.js api/quiz-lead.test.js src/lib/pendingLead.test.js src/lib/offerMatch.test.js src/lib/offerCopy.test.js src/lib/reward.test.js src/lib/savedCase.test.js src/lib/entrySource.test.js src/i18n/i18n.test.js src/smile/smile.test.js",
     "lint": "eslint src api scripts"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@mediapipe/tasks-vision": "^0.10.14",
     "posthog-js": "^1.414.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

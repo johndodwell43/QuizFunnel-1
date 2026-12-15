@@ -4,7 +4,11 @@ export const LANGS = ['en', 'es'];
 
 // /es and /newes are the Spanish twins of / (the quiz) and /new (the direct lander).
 export function langFromPath(pathname = '') {
-  return /^\/(es|newes)\/?$/.test(pathname) ? 'es' : 'en';
+  return /^\/(es|newes|sonrisa)\/?$/.test(pathname) ? 'es' : 'en';
+}
+// /smile and /sonrisa: the AI smile preview entry.
+export function isSmilePath(pathname = '') {
+  return /^\/(smile|sonrisa)\/?$/.test(pathname);
 }
 export function isDirectPath(pathname = '') {
   return /^\/(new|newes)\/?$/.test(pathname);

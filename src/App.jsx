@@ -10,7 +10,8 @@ import SmsScreen from './components/SmsScreen.jsx';
 import { captureAttribution, emailCode } from './lib/reward.js';
 import { resumePendingQuizLead } from './lib/pendingLead.js';
 import { trackQuizStarted, trackStep } from './lib/track.js';
-import { LangProvider, isDirectPath, langFromPath } from './i18n/index.jsx';
+import { LangProvider, isDirectPath, isSmilePath, langFromPath } from './i18n/index.jsx';
+import SmileApp from './smile/SmileApp.jsx';
 
 const SELECT_DELAY_MS = 170;
 
@@ -19,10 +20,11 @@ const SELECT_DELAY_MS = 170;
 // /es and /newes are the Spanish twins of / and /new. Same components, Spanish text (src/i18n).
 const PATH = typeof window !== 'undefined' ? window.location.pathname : '/';
 const DIRECT = isDirectPath(PATH);
+const SMILE = isSmilePath(PATH);
 const LANG = langFromPath(PATH);
 
 export default function App() {
-  return <LangProvider lang={LANG}>{DIRECT ? <DirectShop /> : <Quiz />}</LangProvider>;
+  return <LangProvider lang={LANG}>{SMILE ? <SmileApp /> : DIRECT ? <DirectShop /> : <Quiz />}</LangProvider>;
 }
 
 function DirectShop() {

@@ -12,7 +12,18 @@ const ES = {
     'Prótesis parciales a su medida, revisadas por un dentista con licencia y hechas en un laboratorio de EE. UU.'
 };
 
+const SMILE_EN = {
+  title: 'Klyros — See your new smile',
+  description: 'Add a smiling photo and see an AI preview of your smile with the gap filled. Then see your price.'
+};
+const SMILE_ES = {
+  title: 'Klyros — Vea su nueva sonrisa',
+  description: 'Suba una foto sonriendo y vea una vista previa con IA de su sonrisa completa. Luego vea su precio.'
+};
+
 export const PAGES = [
+  { file: 'smile.html', path: '/smile', lang: 'en', en: '/smile', es: '/sonrisa', meta: SMILE_EN },
+  { file: 'sonrisa.html', path: '/sonrisa', lang: 'es', en: '/smile', es: '/sonrisa', meta: SMILE_ES },
   { file: 'index.html', path: '/', lang: 'en', en: '/', es: '/es', meta: EN },
   { file: 'new.html', path: '/new', lang: 'en', en: '/new', es: '/newes', meta: EN },
   { file: 'es.html', path: '/es', lang: 'es', en: '/', es: '/es', meta: ES },
