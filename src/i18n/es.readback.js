@@ -301,5 +301,6 @@ export const ES_READBACK = {
   "smile.cam.back": "Move back a little",
   "smile.cam.good": "Perfect. Smile and do not move",
   "smile.cam.start": "Fill the oval with your face",
-  "smile.tip": "Show the space. Is it a molar? Open your mouth wide."
+  "smile.tip": "Show the space. Is it a molar? Open your mouth wide.",
+  "smile.exampleLabel": "Example · AI-generated person · simulation"
 };

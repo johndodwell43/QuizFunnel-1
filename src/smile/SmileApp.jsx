@@ -147,7 +147,8 @@ export default function SmileApp() {
             <p className="smile-sub">
               {t('smile.sub', 'Snap a photo. See yourself with your tooth back.')}
             </p>
-<p className="smile-tip">{t('smile.tip', 'Show the gap. Back tooth? Open wide.')}</p>
+            <Example t={t} />
+            <p className="smile-tip">{t('smile.tip', 'Show the gap. Back tooth? Open wide.')}</p>
 
             {error && <p className="smile-error" role="alert">{errText[error]}</p>}
             {error === 'busy' && before && (
@@ -349,6 +350,36 @@ function Webcam({ t, onShot, onClose }) {
         <button className="smile-btn" disabled={!live} onClick={shoot}>{t('smile.shoot', 'Take photo')}</button>
         <button className="smile-link" onClick={() => onClose(false)}>{t('smile.cancel', 'Cancel')}</button>
       </div>
+    </div>
+  );
+}
+
+// Before/after example on the intro. Shows only when both files exist:
+// public/images/smile/example-before.jpg and example-after.jpg (same size, same framing).
+// The person is AI-generated, and the label says so.
+const EXAMPLE = { before: '/images/smile/example-before.jpg', after: '/images/smile/example-after.jpg' };
+function Example({ t }) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    const load = (src) => new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => resolve(im.naturalWidth > 1);
+      im.onerror = () => resolve(false);
+      im.src = src;
+    });
+    Promise.all([load(EXAMPLE.before), load(EXAMPLE.after)]).then(([x, y]) => { if (!gone) setOk(x && y); });
+    return () => { gone = true; };
+  }, []);
+  if (!ok) return null;
+  return (
+    <div className="smile-example">
+      <Compare
+        before={EXAMPLE.before}
+        after={EXAMPLE.after}
+        label={t('smile.exampleLabel', 'Example · AI-generated person · simulation')}
+        t={t}
+      />
     </div>
   );
 }

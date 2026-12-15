@@ -48,3 +48,4 @@
 .smile-cam-view.is-good .smile-cam-oval { border: 4px solid #34d399; }
 .smile-cam-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); margin: 0; background: rgba(10,22,40,.78); color: #fff; font-size: 17px; font-weight: 700; line-height: 1.3; padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
 .smile-cam-view.is-good .smile-cam-hint { background: #047857; }
+.smile-example { margin: 0 0 14px; }

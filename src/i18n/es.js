@@ -303,5 +303,6 @@ export const ES = {
   "smile.cam.back": "Aléjese un poco",
   "smile.cam.good": "Perfecto. Sonría y no se mueva",
   "smile.cam.start": "Llene el óvalo con su cara",
-  "smile.tip": "Muestre el espacio. ¿Es una muela? Abra bien la boca."
+  "smile.tip": "Muestre el espacio. ¿Es una muela? Abra bien la boca.",
+  "smile.exampleLabel": "Ejemplo · persona generada con IA · simulación"
 };
