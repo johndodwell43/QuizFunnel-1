@@ -87,3 +87,16 @@ export function trackPickerDone() {
 export function trackPickerClosed() {
   posthog.capture('picker_popup_closed');
 }
+
+// Smile preview (/smile, /sonrisa). Step names only: never the photo, arch or tooth count.
+// UTMs ride on every smile event so the scoreboard can compare this entry with the quiz.
+export function trackSmile(event, props = {}) {
+  if (event === 'preview_started') ensureId();
+  posthog.capture(event, { funnel: 'smile_preview', ...getUTMs(), ...props });
+}
+export function smileCheckoutTracking(product, price) {
+  const id = 'ic_' + ensureId() + '_' + Date.now();
+  posthog.capture('checkout_clicked', { funnel: 'smile_preview', product, price, ...getUTMs() });
+  fb('InitiateCheckout', { value: price, currency: 'USD', content_ids: [product] }, id);
+  return { did: sessionStorage.getItem('klyros_did'), ...getUTMs() };
+}

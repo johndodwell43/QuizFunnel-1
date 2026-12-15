@@ -12,7 +12,8 @@ export const META = {
 };
 
 export function applyLangMeta(lang, pathname = '/', doc = document) {
-  if (lang !== 'es') return;
+  // /sonrisa ships its own Spanish head from the build (scripts/pageHead.mjs).
+  if (lang !== 'es' || /^\/sonrisa\/?$/.test(pathname)) return;
   const meta = META.es;
   doc.documentElement.lang = 'es';
   doc.title = meta.title;

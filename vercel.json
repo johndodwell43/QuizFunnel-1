@@ -5,6 +5,22 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/smile",
+      "destination": "/smile.html"
+    },
+    {
+      "source": "/smile/",
+      "destination": "/smile.html"
+    },
+    {
+      "source": "/sonrisa",
+      "destination": "/sonrisa.html"
+    },
+    {
+      "source": "/sonrisa/",
+      "destination": "/sonrisa.html"
+    },
+    {
       "source": "/new",
       "destination": "/new.html"
     },
@@ -110,5 +126,10 @@
       "destination": "/new",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/smile.js": {
+      "maxDuration": 60
+    }
+  }
 }
