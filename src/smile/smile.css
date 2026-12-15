@@ -40,3 +40,6 @@
 .smile-plan-price { font-size: 20px; }
 .smile-note { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #454e5c; }
 .smile-refund { color: #0a1628; font-weight: 600; }
+.smile-cam { position: fixed; inset: 0; z-index: 50; background: rgba(10,22,40,.8); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.smile-cam-box { background: #fff; border-radius: 22px; padding: 16px; width: 100%; max-width: 520px; display: grid; gap: 10px; justify-items: center; }
+.smile-cam-video { width: 100%; border-radius: 16px; background: #0a1628; transform: scaleX(-1); }

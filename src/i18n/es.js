@@ -294,5 +294,8 @@ export const ES = {
   "smile.slider": "Antes y después",
   "smile.beforeAlt": "Su foto",
   "smile.before": "Antes",
-  "smile.after": "Vista previa"
+  "smile.after": "Vista previa",
+  "smile.err.camera": "No pudimos abrir su cámara. Permita el acceso a la cámara o suba una foto.",
+  "smile.shoot": "Tomar foto",
+  "smile.cancel": "Cancelar"
 };

@@ -292,5 +292,8 @@ export const ES_READBACK = {
   "smile.slider": "Before and after",
   "smile.beforeAlt": "Your photo",
   "smile.before": "Before",
-  "smile.after": "Preview"
+  "smile.after": "Preview",
+  "smile.err.camera": "We could not open your camera. Allow access to the camera or upload a photo.",
+  "smile.shoot": "Take photo",
+  "smile.cancel": "Cancel"
 };

@@ -5,7 +5,7 @@ import { offerForAnswers } from '../lib/offerMatch.js';
 import { cartUrl } from '../lib/checkout.js';
 import { money, LINKS, DENTIST_LINE } from '../config.js';
 import { trackSmile, smileCheckoutTracking } from '../lib/track.js';
-import { fileToJpeg, stampLabel } from './photo.js';
+import { fileToJpeg, stampLabel, fitSize } from './photo.js';
 import { requestPreview } from './request.js';
 import './smile.css';
 
@@ -32,6 +32,9 @@ export default function SmileApp() {
   const [arch, setArch] = useState(null);
   const [teeth, setTeeth] = useState(null);
   const [sku, setSku] = useState('flex');
+  const [cam, setCam] = useState(false);
+  // Phones open their own camera from the file input. Computers have no such thing, so they get a webcam view.
+  const useWebcam = useRef(wantsWebcam()).current;
   const priceRef = useRef(null);
   const priceSeen = useRef(false);
   const label = t('smile.label', 'AI simulation · actual results vary');
@@ -50,6 +53,12 @@ export default function SmileApp() {
       setError('photo');
       return;
     }
+    usePhoto(jpeg, source);
+  }
+
+  function usePhoto(jpeg, source) {
+    setCam(false);
+    setError(null);
     trackSmile('photo_added', { source });
     setBefore(jpeg);
     run(jpeg);
@@ -118,6 +127,7 @@ export default function SmileApp() {
   const errText = {
     photo: t('smile.err.photo', "We couldn't read that photo. Try another one, taken in good light."),
     offline: t('smile.err.offline', "You're offline. Check your connection and try again."),
+    camera: t('smile.err.camera', "We couldn't open your camera. Allow camera access, or upload a photo instead."),
     busy: t('smile.err.busy', 'Our preview is busy right now. Please try again in a moment.')
   };
 
@@ -153,10 +163,16 @@ export default function SmileApp() {
             </label>
 
             <div className="smile-actions">
-              <label className={'smile-btn' + (agree ? '' : ' is-off')} aria-disabled={!agree}>
-                <input type="file" accept="image/*" capture="user" disabled={!agree} onChange={(e) => onFile(e, 'camera')} />
-                {t('smile.take', 'Take a selfie')}
-              </label>
+              {useWebcam ? (
+                <button className={'smile-btn' + (agree ? '' : ' is-off')} disabled={!agree} onClick={() => setCam(true)}>
+                  {t('smile.take', 'Take a selfie')}
+                </button>
+              ) : (
+                <label className={'smile-btn' + (agree ? '' : ' is-off')} aria-disabled={!agree}>
+                  <input type="file" accept="image/*" capture="user" disabled={!agree} onChange={(e) => onFile(e, 'camera')} />
+                  {t('smile.take', 'Take a selfie')}
+                </label>
+              )}
               <label className={'smile-btn smile-btn-ghost' + (agree ? '' : ' is-off')} aria-disabled={!agree}>
                 <input type="file" accept="image/*" disabled={!agree} onChange={(e) => onFile(e, 'upload')} />
                 {t('smile.upload', 'Upload a photo')}
@@ -166,6 +182,14 @@ export default function SmileApp() {
               {t('smile.fine', 'Use a photo of yourself only. The preview is an AI simulation, not a diagnosis or treatment plan. Actual results vary.')}
             </p>
           </section>
+        )}
+
+        {cam && (
+          <Webcam
+            t={t}
+            onShot={(jpeg) => usePhoto(jpeg, 'webcam')}
+            onClose={(failed) => { setCam(false); if (failed) setError('camera'); }}
+          />
         )}
 
         {screen === 'working' && (
@@ -235,6 +259,56 @@ export default function SmileApp() {
             )}
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+function wantsWebcam() {
+  if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia) return false;
+  return !window.matchMedia?.('(pointer: coarse)').matches;
+}
+
+// Computer webcam: live view, one button. The stream is stopped as soon as the shot is taken or the view closes.
+function Webcam({ t, onShot, onClose }) {
+  const video = useRef(null);
+  const stream = useRef(null);
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 } }, audio: false })
+      .then((s) => {
+        if (gone) { s.getTracks().forEach((x) => x.stop()); return; }
+        stream.current = s;
+        video.current.srcObject = s;
+        video.current.play().then(() => setLive(true)).catch(() => onClose(true));
+      })
+      .catch(() => { if (!gone) onClose(true); });
+    return () => {
+      gone = true;
+      stream.current?.getTracks().forEach((x) => x.stop());
+    };
+  }, []);
+  function shoot() {
+    const v = video.current;
+    const { w, h } = fitSize(v.videoWidth, v.videoHeight);
+    if (!w) return;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    g.translate(w, 0);
+    g.scale(-1, 1); // same way round as the mirror view they just posed in
+    g.drawImage(v, 0, 0, w, h);
+    onShot(c.toDataURL('image/jpeg', 0.88));
+  }
+  return (
+    <div className="smile-cam" role="dialog" aria-modal="true" aria-label={t('smile.take', 'Take a selfie')}>
+      <div className="smile-cam-box">
+        <video ref={video} playsInline muted className="smile-cam-video" />
+        <button className="smile-btn" disabled={!live} onClick={shoot}>{t('smile.shoot', 'Take photo')}</button>
+        <button className="smile-link" onClick={() => onClose(false)}>{t('smile.cancel', 'Cancel')}</button>
       </div>
     </div>
   );
