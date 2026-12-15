@@ -50,7 +50,7 @@ async function failReason(r) {
   return `http-${r.status}${type ? '-' + type : ''}`;
 }
 
-async function viaChat(model, img, token, signal, fetchImpl) {
+async function viaChat(model, img, token, signal, fetchImpl, zdr = true) {
   const r = await fetchImpl(`${GATEWAY}/chat/completions`, {
     method: 'POST',
     signal,
@@ -61,7 +61,7 @@ async function viaChat(model, img, token, signal, fetchImpl) {
       stream: false,
       // Zero data retention: the gateway only routes to a provider that keeps nothing.
       // If none is available the request fails (the page says "busy") rather than run without it.
-      providerOptions: { gateway: { zeroDataRetention: true } },
+      ...(zdr ? { providerOptions: { gateway: { zeroDataRetention: true } } } : {}),
       messages: [
         {
           role: 'user',
@@ -101,19 +101,19 @@ async function viaEdits(model, img, token, signal, fetchImpl) {
   throw Object.assign(new Error('no image'), { reason: 'no-image' });
 }
 
-export function callModel(model, img, token, { signal, fetchImpl = fetch } = {}) {
-  return model.startsWith('google/') ? viaChat(model, img, token, signal, fetchImpl) : viaEdits(model, img, token, signal, fetchImpl);
+export function callModel(model, img, token, { signal, fetchImpl = fetch, zdr = true } = {}) {
+  return model.startsWith('google/') ? viaChat(model, img, token, signal, fetchImpl, zdr) : viaEdits(model, img, token, signal, fetchImpl);
 }
 
 // Try each model with its own time limit. Returns { image, model, ms } or throws with a short reason.
-export async function makePreview(img, token, { models = MODELS, perTryMs = 28000, fetchImpl = fetch } = {}) {
+export async function makePreview(img, token, { models = MODELS, perTryMs = 28000, fetchImpl = fetch, zdr = true } = {}) {
   let last = 'failed';
   for (const model of models) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), perTryMs);
     const t0 = Date.now();
     try {
-      const image = await callModel(model, img, token, { signal: ctrl.signal, fetchImpl });
+      const image = await callModel(model, img, token, { signal: ctrl.signal, fetchImpl, zdr });
       return { image, model, ms: Date.now() - t0 };
     } catch (e) {
       last = ctrl.signal.aborted ? 'timeout' : e.reason || 'error';

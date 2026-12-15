@@ -31,7 +31,10 @@ export default async function handler(req, res) {
   // Preview deployments only: ?model= picks one model, for the side-by-side model test.
   const pick = !isProd() && TEST_MODELS.includes(body?.model) ? [body.model] : undefined;
   try {
-    const out = await makePreview(img, token, pick ? { models: pick, perTryMs: 55000 } : {});
+    // Preview deployments only, for diagnosis with a blank test image: { zdr: false } drops the
+    // zero-data-retention requirement. Production always requires it.
+    const zdr = isProd() || body?.zdr !== false;
+    const out = await makePreview(img, token, { ...(pick ? { models: pick, perTryMs: 55000 } : {}), zdr });
     res.status(200).json({ ok: true, ...out });
   } catch (e) {
     const reason = String(e.reason || 'error').replace(/[^a-z0-9_-]/gi, '').slice(0, 60);
