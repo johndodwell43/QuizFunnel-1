@@ -214,7 +214,7 @@ export default function SmileApp() {
           <>
             <section className="smile-card">
               <h1 className="smile-title-sm">{t('smile.resultTitle', 'Here you are, with your smile filled in')}</h1>
-              <Compare before={before} after={after} label={label} t={t} />
+              <Compare before={before} after={after} label={label} t={t} loop />
               <div className="smile-row">
                 <button className="smile-link" onClick={save}>{t('smile.save', 'Save my preview')}</button>
                 <button className="smile-link" onClick={restart}>{t('smile.another', 'Try another photo')}</button>
@@ -396,13 +396,13 @@ function Compare({ before, after, label, t, loop = false }) {
   const [pos, setPos] = useState(100);
   const box = useRef(null);
   useEffect(() => {
-    const a = setTimeout(() => setPos(loop ? 30 : 50), 350);
+    const a = setTimeout(() => setPos(loop ? 4 : 50), 350);
     return () => clearTimeout(a);
   }, [loop]);
   const [touched, setTouched] = useState(false);
   useEffect(() => {
     if (!loop || touched) return undefined;
-    const id = setInterval(() => setPos((p) => (p < 50 ? 85 : 30)), 2200);
+    const id = setInterval(() => setPos((p) => (p < 50 ? 96 : 4)), 2200);
     return () => clearInterval(id);
   }, [loop, touched]);
   function move(clientX) {
