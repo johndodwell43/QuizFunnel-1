@@ -31,7 +31,25 @@ if (!posthog.__loaded) {
 // Spanish dashboard can split by where people came from.
 const SITE_LANG = langFromPath(window.location.pathname);
 applyLangMeta(SITE_LANG, window.location.pathname);
-posthog.register({ site_lang: SITE_LANG, entry_source: rememberEntrySource() });
+
+// Internal and test traffic. Open any page once with ?internal=1 on each of your own devices
+// and browsers (?internal=0 undoes it). Local and preview hosts always count as internal.
+// Events still send, tagged is_internal, so the scoreboards can leave them out.
+function isInternalVisit() {
+  const host = window.location.hostname;
+  const testHost = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.vercel.app');
+  let flagged = false;
+  try {
+    const p = new URLSearchParams(window.location.search).get('internal');
+    if (p === '1') window.localStorage.setItem('klyros_internal', '1');
+    if (p === '0') window.localStorage.removeItem('klyros_internal');
+    flagged = window.localStorage.getItem('klyros_internal') === '1';
+  } catch {
+    /* storage blocked: only the host check applies */
+  }
+  return testHost || flagged;
+}
+posthog.register({ site_lang: SITE_LANG, entry_source: rememberEntrySource(), is_internal: isInternalVisit() });
 
 startTabIcon();
 

@@ -9,7 +9,7 @@ import OfferScreen from './components/OfferScreen.jsx';
 import SmsScreen from './components/SmsScreen.jsx';
 import { captureAttribution, emailCode } from './lib/reward.js';
 import { resumePendingQuizLead } from './lib/pendingLead.js';
-import { trackQuizStarted, trackStep } from './lib/track.js';
+import { trackQuizStarted, trackStep, trackQuizCompleted, resetQuizAttempt } from './lib/track.js';
 import { LangProvider, isDirectPath, isSmilePath, langFromPath } from './i18n/index.jsx';
 import SmileApp from './smile/SmileApp.jsx';
 
@@ -117,6 +117,7 @@ function Quiz() {
       return;
     }
     if (stepIndex >= QUESTIONS.length - 1) {
+      trackQuizCompleted(QUESTIONS.length);
       setScreen(saved ? 'sms' : 'email');
       setSel(null);
       return;
@@ -161,6 +162,7 @@ function Quiz() {
 
   // "Yes, start over": back to question 1.
   const restart = useCallback(() => {
+    resetQuizAttempt();
     setStep(0);
     setScreen('quiz');
     setAnswers({});
