@@ -737,11 +737,10 @@ function FitAssurance() {
       </div>
       <p className="fitassure-kicker">{t('fit.kicker', "You're probably wondering…")}</p>
       <h2 className="fitassure-title">{t('fit.title', "What if it doesn't fit?")}</h2>
-      <p className="fitassure-lead">{t('fit.lead', "It's covered. Every Klyros partial comes with Fit Assurance, at no extra charge.")}</p>
+      <p className="fitassure-lead">{t('fit.lead', "A licensed dentist reviews it and decides what happens next.")}</p>
       {show.fitBody ? (
         <p className="fitassure-body">
-          A good fit is the whole point. If yours needs work, we adjust it. If it still isn't right, we remake it once. It's part of
-          your order, not an add-on.
+          Within 60 days of delivery, send us photos of the problem. If the dentist confirms it came from how your partial was made, we coordinate up to 3 adjustments with the lab and cover the shipping. Not every fit issue qualifies. Terms apply.
         </p>
       ) : (
         <p className="fitassure-body">{t('fit.approved', '')}</p>
@@ -1071,7 +1070,7 @@ export default function OfferScreen({ answers = {}, inPersonFirst = false, direc
                 </button>
               )}
               <span className="yp-feel">
-                {t('offer.lead', 'This price includes your U.S. licensed dentist\'s review, your partial custom made by a U.S. dental lab, prepaid 2-day shipping with tracking both ways, and fit adjustments with Fit Assurance.')}
+                {t('offer.lead', 'This price includes your U.S. licensed dentist\'s review, your partial custom made by a U.S. dental lab, prepaid 2-day shipping with tracking both ways, and 60-day Fit Assurance (terms apply).')}
               </span>
             </div>
           )}
