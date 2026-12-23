@@ -12,7 +12,7 @@ export const ES = {
   "gate.newSmile": "nueva sonrisa",
   "gate.sub": "¿Quiere recibir una copia en su correo? Este paso es opcional.",
   "gate.title": "Sus opciones están listas.",
-  "gate.skip": "Omitir y ver mis opciones",
+  "gate.skip": "Sin correo — ver mis opciones →",
   "gate.emailLabel": "Correo electrónico",
   "gate.placeholder": "nombre@correo.com",
   "gate.sending": "Enviando…",

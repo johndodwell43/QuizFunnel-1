@@ -96,7 +96,7 @@ export default function EmailGate({
               onSkip && onSkip();
             }}
           >
-            {t('gate.skip', 'Skip, show my options')}
+            {t('gate.skip', 'No email — just show my options →')}
           </button>
           <label htmlFor={emailConsentId} className="email-gate-consent">
             <input
