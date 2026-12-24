@@ -13,7 +13,9 @@ import { startTabIcon } from './lib/tabIcon.js';
 // if PostHog was already loaded elsewhere (e.g. an inline snippet).
 if (!posthog.__loaded) {
   posthog.init('phc_oLamCba6dgmoD8B4xsnFMtxczXvNABumYs6nKnmtBvwa', {
-    api_host: 'https://us.i.posthog.com',
+    // Same-origin path, proxied to PostHog by vercel.json, so ad blockers don't drop events.
+    api_host: '/ingest',
+    ui_host: 'https://us.posthog.com',
     // Autocapture, rage clicks and dead clicks send the clicked element's
     // text, i.e. the quiz answer ("Yes, I have pain or swelling"). Only the
     // explicit events in src/lib/track.js are sent.

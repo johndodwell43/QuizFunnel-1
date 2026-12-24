@@ -47,5 +47,12 @@ function quizLeadDevApi() {
 
 export default defineConfig({
   plugins: [react(), quizLeadDevApi()],
-  build: { outDir: 'dist' }
+  build: { outDir: 'dist' },
+  // Dev stand-in for the /ingest rewrites in vercel.json.
+  server: {
+    proxy: {
+      '/ingest/static': { target: 'https://us-assets.i.posthog.com', changeOrigin: true, rewrite: (p) => p.replace(/^\/ingest/, '') },
+      '/ingest': { target: 'https://us.i.posthog.com', changeOrigin: true, rewrite: (p) => p.replace(/^\/ingest/, '') }
+    }
+  }
 });
