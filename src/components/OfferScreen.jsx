@@ -740,7 +740,7 @@ function FitAssurance() {
       <p className="fitassure-lead">{t('fit.lead', "It's covered. Every Klyros partial comes with Fit Assurance, at no extra charge.")}</p>
       {show.fitBody ? (
         <p className="fitassure-body">
-          A good fit is the whole point. If yours needs work, we adjust it. If it still isn't right, we remake it once. It's part of
+          A good fit is the whole point. Within 45 days of delivery, you get up to two adjustments or one remake. It's part of
           your order, not an add-on.
         </p>
       ) : (

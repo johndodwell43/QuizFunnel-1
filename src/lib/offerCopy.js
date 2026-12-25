@@ -55,7 +55,7 @@ export const ORDER_STEPS = [
 // Quiz result page questions, written the way buyers ask them.
 export const QUIZ_FAQ = [
   ['What if I am missing more than one tooth?', `One tooth on one arch is ${money(PRICING.flexOneTooth)}. 2 to 6 teeth on the same arch are one price: ${money(PRICING.flexPrice)}. Need top and bottom? Both arches together are ${money(PRICING.flexBoth)}.`],
-  ['What if it does not fit?', 'Klyros Fit Assurance covers you. If the fit needs work, we adjust it, or remake it once.'],
+  ['What if it does not fit?', 'Klyros Fit Assurance covers you. Within 45 days of delivery, you get up to two adjustments or one remake.'],
   ['How do I take my impressions?', 'Your kit comes with a step-by-step app, visual guide and PDF. Not happy with a mold? Retake it as many times as you need, at no extra cost.'],
   ['Who checks that this is right for me?', 'A licensed dentist oversees your case at every step. Nothing is made until they say yes.'],
   ['How does shipping work?', '2-day shipping both ways is included, and we text you an update at every step.'],
@@ -69,6 +69,6 @@ export const WHY_ROWS = [
   ['box', 'Impression kit', 'Kit, guide and unlimited retakes included', 'Redo your impressions as many times as you need, at no extra cost.'],
   ['lab', 'Certified dental tech', 'Licensed U.S. dental labs fabricate your appliance', 'Made using your custom mouth impressions.'],
   ['truck', 'Shipping', '2-day shipping both ways, included', 'Tracked, with an update at every step.'],
-  ['wrench', 'Fit', 'Adjustments and 1 remake included', 'If the fit needs work, we adjust it or remake it once.'],
+  ['wrench', 'Fit', 'Adjustments or a remake included', 'Within 45 days of delivery: up to two adjustments or one remake.'],
   ['chat', 'Support', 'Live chat with real people', 'Message us any time you need help.']
 ];
