@@ -1997,9 +1997,13 @@ body.has-popup { overflow: hidden; }
 .offer-screen p.cr-lead .cr-lead-body { display: block; font-size: 15px; font-weight: 500; color: #2b3445; }
 /* Dec 3: the 'This price includes' line in the Flex card: heavier, darker, easier to read */
 .offer-screen .your-partial .yp-feel, .offer-screen .your-partial.is-sel .yp-feel { font-size: 15.5px; line-height: 1.45; font-weight: 700; letter-spacing: 0; color: #0a1628; }
-/* Optional email: small gray skip under the button */
-.gate-card .email-gate-skip { align-self: center; min-height: 44px; padding: 6px 14px; border: none; background: none;
-  color: rgba(10, 22, 40, 0.58); font: inherit; font-size: 16px; font-weight: 600; text-decoration: underline;
-  text-underline-offset: 4px; cursor: pointer; }
-.gate-card .email-gate-skip:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; border-radius: 8px; }
-@media (min-width: 768px) { .gate-card .email-gate-skip { font-size: 17px; } }
+/* Dec 23: optional email skip is now a full-width secondary button, same visual weight as the submit */
+.gate-card .email-gate-skip { display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 58px; margin-top: 12px; padding: 10px 20px;
+  border: 2px solid #0a1628; background: #ffffff; color: #0a1628;
+  font: 700 18px/1.2 inherit; letter-spacing: -0.01em; border-radius: 14px; cursor: pointer;
+  text-decoration: none; }
+.gate-card .email-gate-skip:hover { background: #f1f5f9; }
+.gate-card .email-gate-skip:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.gate-card .email-gate-skip:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (min-width: 768px) { .gate-card .email-gate-skip { min-height: 64px; font-size: 20px; } }
