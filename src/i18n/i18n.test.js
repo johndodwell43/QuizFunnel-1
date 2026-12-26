@@ -127,11 +127,11 @@ test('dynamic keys: quiz questions, pause screens, SMS updates, order steps, FAQ
 
 test('Spanish copy keeps the red lines', () => {
   const banned = /gratis|gratuit|garant[ií]|sin riesgo|reembolso (total|completo)|calific|evit(a|e|ar) el consultorio|sin (un )?dentista|no (necesita|hace falta) (un )?dentista|en casa|desde casa|ahorr|recomendamos|h[aá]biles|\bhoras\b|semanas|1 año|reseña|cubiert|\d+ días(?! posteriores)|m[aá]s pronto|duraci[oó]n|comidas favoritas|chat en vivo|en vivo|\bapp\b/i;
-  // 'de 60 días' is part of the approved Fit Assurance™ wording; a discount line only shows when a code was already earned.
+  // 'de 45 días' is part of the approved Fit Assurance™ wording; a discount line only shows when a code was already earned.
   // The quiz asks about a tooth removed in the last 90 days: a screening question, not a claim.
   const allowed = { 'fit.approved': 1, 'faq.1.a': 1, 'why.4.why': 1, 'q.extraction.title': 1 };
   Object.entries(ES).forEach(([k, v]) => {
-    const text = allowed[k] ? v.replace(/de 60 días|60 días posteriores|últimos 90 días/g, '') : v;
+    const text = allowed[k] ? v.replace(/de 45 días|45 días posteriores|últimos 90 días/g, '') : v;
     assert.equal(banned.test(text), false, `${k}: ${v}`);
   });
   assert.equal(banned.test(`${META.es.title} ${META.es.description}`), false);
@@ -143,8 +143,8 @@ test('Spanish copy keeps the red lines', () => {
   assert.equal(SHOW.es.savingsNote, false);
   assert.equal(SHOW.es.warranty, false);
   // The approved Fit Assurance line is translated in full, with the name kept in English.
-  assert.match(ES['fit.approved'], /Fit Assurance™ de 60 días/);
-  assert.match(ES['fit.approved'], /hasta 3 ajustes revisados por un dentista/);
+  assert.match(ES['fit.approved'], /Fit Assurance™ de 45 días/);
+  assert.match(ES['fit.approved'], /hasta 2 ajustes revisados por un dentista, o 1 nueva fabricación/);
   ['pro.name', 'pro.choose', 'cmp.headFlex', 'alt.flex'].forEach((k) => assert.match(ES[k], /™/));
 });
 
